@@ -1,0 +1,95 @@
+
+Command to check the .exe needed for laravel boost
+: where.exe php
+-----------------------------------------------
+
+
+We have successfully connected Laravel Boost MCP.
+
+I am developing an internal Innovation Roadmap Platform.
+
+Use Laravel Boost tools to inspect my application.
+
+Please:
+1. Identify the Laravel version.
+2. Inspect the installed Laravel packages.
+3. Inspect the database schema.
+4. Identify available routes.
+5. Explain the existing Laravel and React/Inertia architecture.
+6. Identify relevant Laravel conventions we should follow.
+
+Do not modify files.
+Do not run migrations.
+Do not execute destructive database queries.
+
+Explain your findings in beginner-friendly terms.
+
+-------------------------------------------------------------------------------------
+We are preparing the Innovation Roadmap Platform for development.
+
+The application currently uses:
+- Laravel 12.75.0
+- PHP 8.2+
+- React 19
+- Inertia.js 2
+- TypeScript
+- Tailwind CSS 4
+- MySQL
+- Laravel Boost 2.11.1
+- Pest 3.8.7
+
+Use Laravel Boost when Laravel-specific documentation or application inspection is needed.
+
+### Tasks
+
+Create the following project documentation:
+
+1. `AGENTS.md`
+2. `docs/REQUIREMENTS.md`
+3. `docs/ARCHITECTURE.md`
+4. `docs/DATABASE.md`
+5. `docs/SECURITY.md`
+
+### Project requirements
+
+The application is an internal Innovation Roadmap Platform.
+
+It should provide:
+- An Overview dashboard.
+- An Innovation Register.
+- A quarterly Roadmap with team-based swimlanes.
+- Innovation details and activity history.
+- Role-based access for employees, team managers, and administrators.
+- Innovation management and team management.
+
+Teams:
+ITA, DATA, ITS, Corporate, Research, Other.
+
+Innovation statuses:
+Planned, In Progress, On Hold, Completed.
+
+Innovation types:
+Application, Internal Tool, Feature Enhancement, Business Process, Standard/Certification, Other Development.
+
+### Important development restrictions
+
+- Do not implement application features yet.
+- Do not modify existing authentication functionality.
+- Do not create or modify migrations.
+- Do not modify the database schema.
+- Do not introduce unnecessary dependencies.
+- Do not overwrite Laravel Boost configuration.
+- Do not invent requirements beyond the project scope.
+- Follow Laravel 12 conventions and the existing React/Inertia architecture.
+- Keep documentation understandable for a junior developer.
+- Include secure development practices, especially server-side authorization, team ownership validation, IDOR/BOLA prevention, mass assignment protection, and input validation.
+
+### Important
+
+Inspect the existing repository and existing project files before writing documentation.
+
+Where project requirements are not yet decided, explicitly mark them as undecided instead of inventing answers.
+
+Do not change application code.
+
+After creating the documentation, summarize the files created and explain their contents.
