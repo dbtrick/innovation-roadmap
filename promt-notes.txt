@@ -1,6 +1,13 @@
 
 Command to check the .exe needed for laravel boost
 : where.exe php
+
+add projects to repository
+git remote add origin https://github.com/YOUR-USERNAME/innovation-roadmap.git
+git branch -M main
+git push -u origin main
+git remote -v
+git status
 -----------------------------------------------
 
 
