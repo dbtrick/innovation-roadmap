@@ -1,0 +1,6 @@
+[mcp_servers.laravel-boost]
+command = "C:/xampp/php/php.exe"
+args = ["artisan", "boost:mcp"]
+cwd = "C:/Users/Admin/Desktop/Projects/Laravel/innovation-roadmap"
+enabled = true
+startup_timeout_sec = 30
