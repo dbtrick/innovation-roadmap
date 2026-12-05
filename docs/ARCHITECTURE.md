@@ -14,7 +14,17 @@ The inspected stack is Laravel 12.75.0, PHP 8.2+, Inertia Laravel 2.0.28, React 
 4. `resources/js/app.tsx` resolves the page name to a component under `resources/js/pages` and renders it with React.
 5. React components use the provided props to show the page. Inertia handles navigation and form requests between the React UI and Laravel.
 
-The current route set contains the welcome page, authenticated dashboard, authentication flows, and authenticated profile/password/appearance settings. The current dashboard is starter content; it is not yet an Innovation Roadmap dashboard.
+The route set contains the public welcome page, authenticated `/roadmap`, `/overview`, and `/dashboard` pages, authentication flows, and authenticated profile/password/appearance settings. `/roadmap` and `/overview` render the Innovation Roadmap UI; `/dashboard` remains starter-kit content and retains its original layout.
+
+## Current roadmap and overview pages
+
+- `/roadmap` and `/overview` are in the existing `auth` middleware group in `routes/web.php`. Their route closures render the `roadmap` and `overview` Inertia pages.
+- Both pages use `resources/js/layouts/innovation-roadmap-layout.tsx`, which provides the warm background, shared COO-inspired header, and Roadmap/Overview navigation with an active-page state. It does not include the Laravel starter-kit sidebar or branding.
+- `/roadmap` uses reusable components under `resources/js/components/roadmap/` for timeline/list display, filters, innovation cards, and the selected-item details panel. `/overview` uses components under `resources/js/components/overview/` for KPI cards, status counts, upcoming releases, and the register.
+- Both pages currently use typed sample data. The routes do not yet pass database-backed innovations, aggregate counts, filters, or activity records as Inertia props. Live database reads and innovation controllers are pending.
+- `/dashboard` continues to use `resources/js/pages/dashboard.tsx` and `resources/js/layouts/app-layout.tsx`, which use the original starter-kit sidebar layout. The custom Roadmap layout is intentionally separate.
+
+The Overview sample UI supports title search, team/status/type filters, title/team/status/release sorting, and client-side pagination. The Roadmap sample UI supports timeline/list selection, team/status filters, and quarter swimlanes. These are frontend behaviors over dummy data; they do not imply backend querying or authorization implementation.
 
 ## Existing code locations
 
@@ -34,4 +44,16 @@ Keep future features within this Laravel/Inertia structure. A Laravel route shou
 
 React pages should remain in `resources/js/pages`, use typed props, and use Inertia React navigation/form APIs compatible with the installed Inertia 2 version. Shared visual elements should follow the existing component and layout structure. Tailwind CSS 4 styles should follow the project's existing CSS-first setup and conventions.
 
-The detailed domain model, role permission matrix, team ownership rules, event history design, and page-level feature breakdown are not yet finalized. Do not treat this document as a decision on those items; see `REQUIREMENTS.md` and `DATABASE.md`.
+## Approved MVP authorization and domain boundaries
+
+- Employees default to employee access and can view innovations across teams.
+- Team managers can belong to and manage multiple explicitly assigned teams, and must be members of each team they manage. Their innovation create/edit/status/release-date/archive/restore actions are limited to innovations owned by those teams. Membership alone grants no management permission.
+- Administrators have organization-wide management access, including user roles, teams, and innovation ownership. The approved database representation is `users.is_admin`, default false; never accept it from a frontend request or mass assignment.
+- Do not automatically assign manager or administrator authority. Preserve current authentication, registration, and login behavior; administrator-controlled role assignment is the future direction. Microsoft Entra ID SSO is not part of this MVP.
+- Every innovation has exactly one owning team, a server-recorded creator, required title/description/type/status, and optional responsible person, priority (Low/Medium/High), start date, and anticipated release date. A responsible person, if assigned, belongs to the owning team.
+- Status/type/priority values are stored as strings and validated with Laravel backed enums. Status defaults to Planned; priority is optional and NULL by default. Authorized users may transition between all statuses, including reopening Completed.
+- Archive/restore is reversible; archived items are hidden by default. Assigned team managers may restore in their assigned teams; admins may restore across teams. Ordinary actions do not permanently delete innovations.
+- Activity events are recorded server-side, append-only in ordinary use, and shown only to users authorized for the associated innovation. Status and anticipated release date events include old/new values; description updates do not store full description snapshots. Store `occurred_at` in UTC and convert for display under a future company timezone policy.
+- Roadmap placement uses calendar quarters: both dates means every overlapping quarter; release-only means the release quarter; start-only means the start quarter; no dates means Unscheduled. Company display timezone remains undecided.
+
+Laravel controllers, request validation, policies, and domain relationships must enforce these rules. Build record queries from the user's authorized scope; do not rely on React control visibility. Keep the single Laravel/Inertia architecture. Exact schema choices and deferred policies are tracked in `DECISIONS.md` and `DATABASE.md`.

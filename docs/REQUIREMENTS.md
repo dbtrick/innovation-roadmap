@@ -1,33 +1,44 @@
 # Innovation Roadmap Platform Requirements
 
-## Purpose
+## Purpose and product areas
 
-The Innovation Roadmap Platform is an internal application for organizing and viewing the organization's innovation work. The requirements below record the scope supplied so far. They do not define detailed workflows or permissions that have not yet been decided.
+The Innovation Roadmap Platform is an internal application for organizing and viewing the organization's innovation work. It provides:
 
-## User roles
+1. **Overview dashboard** — an implemented sample-data UI with total innovation and per-status KPI cards, counts by status, and a list of upcoming anticipated releases.
+2. **Innovation Register** — an implemented sample-data UI with title search, team/status/type filters, sorting by title/team/status/anticipated release, and pagination. Management actions remain future backend work.
+3. **Quarterly Roadmap** — an implemented sample-data UI with timeline/list views, team and status filters, and team-based swimlanes. If both planned dates exist, show the innovation in every overlapping quarter; if only anticipated release date exists, show it in that quarter; if only start date exists, show it in that quarter; if neither exists, show it in Unscheduled. Use calendar quarters, not a fiscal calendar. Display timezone is deferred.
+4. **Innovation details and activity history** — detail view and authorized activity history, with the event list and behavior defined below.
+5. **Innovation management** — actions are controlled by the role and team scope below. Ordinary application actions do not permanently delete innovations.
+6. **Team management** — role-based management, with the initial team list and deferred lifecycle details below.
 
-The application must support role-based access for:
+## Roles and permissions
 
-- Employees
-- Team managers
-- Administrators
+- **Employee:** default access level; can view innovations across all teams.
+- **Team manager:** manager authority is limited to explicitly assigned teams. A manager can belong to and manage multiple teams, and must be a member of each team they manage. For innovations belonging to assigned teams, managers may create, edit, update status and anticipated release date, archive, and restore.
+- **Administrator:** organization-wide management permissions, including user role, team, and innovation ownership management. The approved schema uses `users.is_admin` with a default of false; ordinary users cannot change it.
 
-The exact actions each role may perform, whether a person can hold multiple roles, and how roles are assigned are **undecided**. Do not infer permissions from the role names.
+Do not automatically grant manager or administrator privileges. Exact authorization for actions not listed above must be reviewed before those actions are implemented. Enforce authorization on the backend for reads and writes.
 
-## Product areas
+## Innovation fields
 
-The application should provide:
+Required fields:
 
-1. **Overview dashboard** — a summary area for roadmap information. Its metrics, filters, and layout are **undecided**.
-2. **Innovation Register** — a place to view and manage innovations. The fields, search, filters, sorting, and pagination behavior are **undecided**.
-3. **Quarterly Roadmap** — a roadmap organized by quarter and displayed in team-based swimlanes. The quarter definition, date boundaries, navigation, and placement rules are **undecided**.
-4. **Innovation details and activity history** — a detail view for an innovation and a history of activity. Which events are recorded, who can see them, whether history can be edited, and retention are **undecided**.
-5. **Innovation management** — users must be able to manage innovations according to role-based access. The exact create, update, move, archive, and delete workflows and permissions are **undecided**.
-6. **Team management** — users must be able to manage teams according to role-based access. Team membership rules and the exact management actions and permissions are **undecided**.
+- Title
+- Description
+- Owning team
+- Type
+- Status
+
+Optional fields:
+
+- Responsible person (at most one user; if assigned, the person must belong to the owning team)
+- Priority (`Low`, `Medium`, or `High`; nullable; validated using a Laravel backed enum)
+- Start date
+- Anticipated release date
+
+Every innovation belongs to exactly one owning team. Record its creator automatically. When both dates are supplied, start date cannot be later than anticipated release date. Dates are calendar dates, not timestamps. New innovations default to Planned.
 
 ## Controlled values
-
-Use these product values consistently wherever the corresponding selection is needed:
 
 ### Teams
 
@@ -38,7 +49,7 @@ Use these product values consistently wherever the corresponding selection is ne
 - Research
 - Other
 
-Whether `Other` allows a custom team name is **undecided**.
+Other is a fixed initial team. Team renaming, deletion, and advanced lifecycle management are deferred.
 
 ### Innovation statuses
 
@@ -47,7 +58,15 @@ Whether `Other` allows a custom team name is **undecided**.
 - On Hold
 - Completed
 
-Allowed status transitions and whether a status change requires a reason are **undecided**.
+Authorized users may transition between any statuses. Completed innovations may be reopened. Record every status change in activity history.
+
+### Priority
+
+- Low
+- Medium
+- High
+
+Priority is optional and has no default value other than NULL.
 
 ### Innovation types
 
@@ -58,23 +77,38 @@ Allowed status transitions and whether a status change requires a reason are **u
 - Standard/Certification
 - Other Development
 
-Whether `Other Development` needs a custom description is **undecided**.
+Store status, type, and priority as database strings and validate them with Laravel backed enums.
 
-## Existing application and implementation boundaries
+## Archiving, deletion, and activity history
 
-The repository currently contains a Laravel 12.75.0 and PHP 8.2+ starter application using React 19, Inertia.js 2, TypeScript, Tailwind CSS 4, and MySQL. Its current database has Laravel foundation tables but no innovation or team tables, and its current routes/pages are starter, authentication, dashboard, and settings functionality.
+- Archiving is reversible. Archived innovations are hidden by default. Assigned team managers may view and restore archived innovations in their assigned teams; administrators may do so across all teams.
+- Ordinary application actions must not permanently delete innovations. Preserve innovation history. Permanent deletion and retention policy are deferred.
+- Record these events: innovation created, status changed (including old/new values), description updated (without description snapshots), anticipated release date changed (including old/new date values), innovation archived, and innovation restored.
+- Record history server-side and append-only through ordinary application behavior. Preserve actor and event timestamps. Store activity timestamps in UTC and convert for display only after a company-wide display timezone is selected. Only users authorized to view the associated innovation may see its history. Avoid storing sensitive information unnecessarily.
 
-Future product work must retain the existing Laravel/React/Inertia architecture and must not change existing authentication behavior unless that is separately requested and defined. Do not add requirements or dependencies simply because they are common in similar products.
+## Authentication and technical boundaries
 
-## Decisions still needed
+Preserve current authentication, registration, and login behavior for now. Do not implement Microsoft Entra ID SSO yet. The future direction is administrator-controlled role assignment. Employee is the default access level; manager/admin privileges are not granted automatically. The `is_admin` field defaults to false and must not be mass assignable or accepted from frontend input.
 
-Before building workflows, confirm at least:
+Store activity timestamps in UTC. Company-wide display timezone selection remains deferred; convert UTC timestamps for presentation according to that future policy.
 
-- The fields required for an innovation and which are optional.
-- How roadmap quarters and dates are defined, including treatment of work spanning quarters.
-- The permission matrix for the three roles, including team-scoped access and team manager scope.
-- Who can create, rename, deactivate, or delete teams, and how team membership is assigned.
-- Which actions appear in activity history and whether records are immutable.
-- Dashboard measures, filters, and the definition of any counts or progress indicators.
-- Whether innovations or teams may be archived or deleted, and any retention rules.
-- What a custom `Other` team represents, if custom naming is desired.
+Use foreign keys for relationships. Never trust frontend-supplied owning team or manager scope; validate and enforce them on the server. Keep the existing Laravel + React + Inertia architecture and do not add a separate frontend API without a clear requirement.
+
+## Current UI implementation status
+
+- `/roadmap` and `/overview` are authenticated Inertia pages that use the shared COO-inspired Innovation Roadmap layout. `/dashboard` remains the original Laravel starter-kit page and layout.
+- Both pages currently render typed dummy data; they are not connected to database records. The Overview's KPIs, status bars, upcoming release list, and register interactions operate on sample data in the browser.
+- The current Overview register uses five rows per page. Release sorting is earliest first, with missing dates last. The upcoming release panel shows up to five nearest releases and reports how many innovations have no anticipated release date.
+- The current Roadmap preview displays Q4 2026 through Q4 2027. Its sample placement handles overlapping calendar quarters and an Unscheduled section. This preview window is not a fiscal-calendar rule or live-data coverage guarantee.
+- Roadmap detail fields `whoItAffects`, `contact`, and `source`, plus sample responsible-person names and history descriptions, are preview-only. The approved database has no columns for who-it-affects, contact, or source.
+- Backend data loading, server-side validation and authorization for innovation operations, live filters/search/pagination, CRUD, and activity creation are not implemented. The UI requirements above describe the current preview behavior, not a claim that equivalent backend functionality exists.
+
+## Deferred requirements
+
+- Company-wide timezone policy.
+- Permanent deletion and retention policy.
+- Team rename, deletion, deactivation, and advanced lifecycle behavior.
+- Priority ordering semantics beyond the approved Low, Medium, and High values.
+- Additional dashboard metrics or production aggregation rules beyond the implemented preview; the live-data timeline display window and navigation behavior.
+- Additional activity event types or actions outside the approved list.
+See `DECISIONS.md` for the approved decision record and `SCHEMA_PROPOSAL.md` for the implemented schema.

@@ -1,13 +1,32 @@
 
 Command to check the .exe needed for laravel boost
 : where.exe php
-
+---------------------------
 add projects to repository
 git remote add origin https://github.com/YOUR-USERNAME/innovation-roadmap.git
 git branch -M main
 git push -u origin main
 git remote -v
 git status
+---------------
+Run:
+docker compose up -d
+
+Check running containers:
+docker ps
+
+Stop docker container:
+docker compose down
+
+
+------
+
+Start Laravel:
+php artisan serve
+
+Start Vite in another terminal:
+npm run dev
+
 -----------------------------------------------
 
 
@@ -100,3 +119,1849 @@ Where project requirements are not yet decided, explicitly mark them as undecide
 Do not change application code.
 
 After creating the documentation, summarize the files created and explain their contents.
+----------------------
+
+Review the current Innovation Roadmap project documentation and prepare the project for implementation.
+
+Read these files:
+- AGENTS.md
+- docs/requirements.md
+- docs/architecture.md
+- docs/database.md
+- docs/security.md
+
+Tasks:
+
+1. Check whether the documentation is consistent across all files.
+2. Identify missing requirements, conflicting decisions, unclear database relationships, and architectural gaps.
+3. Verify that the documented architecture matches the existing Laravel project structure.
+4. Check that the database design supports the requirements, especially team ownership, user roles, innovation status, activity history, and roadmap dates.
+5. Check that the security guidelines address authorization, IDOR/BOLA, validation, mass assignment, CSRF, and XSS.
+6. Create or update docs/progress.md with:
+   - Project overview
+   - Existing project setup
+   - Completed milestones
+   - Pending milestones
+   - Current development phase
+   - Next recommended task
+   - Important development decisions
+
+Important constraints:
+- Do not implement application features yet.
+- Do not create migrations or modify database tables.
+- Do not modify existing application code.
+- Do not introduce authentication changes yet.
+- Do not rewrite documentation unnecessarily.
+- Follow AGENTS.md instructions.
+
+At the end, provide a concise review report listing:
+- Files reviewed
+- Issues found
+- Changes made
+- Recommended next implementation task
+
+----------------------
+
+
+We have completed the initial documentation review.
+
+Before implementing the Innovation Roadmap application, resolve the outstanding product and data-design decisions.
+
+Read:
+- AGENTS.md
+- docs/REQUIREMENTS.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/progress.md
+
+Tasks:
+
+1. Identify all confirmed decisions already documented.
+2. Identify unresolved decisions that affect the database, application behavior, permissions, or roadmap UI.
+3. Create docs/DECISIONS.md.
+
+For each unresolved decision, include:
+- Decision topic
+- Why it matters
+- Recommended default
+- Alternatives
+- Impact on database design or application behavior
+
+Consider:
+- Multiple team memberships
+- Team manager responsibilities
+- Innovation ownership
+- Responsible person assignment
+- Innovation status transitions and reopening
+- Archiving and restoration
+- Permanent deletion and retention
+- Start date and anticipated release date
+- Calendar quarter calculation
+- Account creation and role assignment
+
+Important:
+- Do not invent decisions and present them as user-approved.
+- Clearly distinguish confirmed requirements from proposed defaults.
+- Reuse existing requirements instead of duplicating them unnecessarily.
+- Do not create migrations or modify application code.
+- Do not change authentication behavior.
+- Update docs/progress.md to reflect this planning milestone.
+
+At the end, summarize the decisions that still require my approval.
+-----------------
+
+
+We have now received explicit approval for the initial MVP product decisions for the Innovation Roadmap application.
+
+Your task is to update the project documentation to reflect these approved decisions consistently.
+
+FIRST, READ:
+- AGENTS.md
+- docs/REQUIREMENTS.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/progress.md
+
+APPROVED PRODUCT DECISIONS
+
+1. USERS, TEAMS, AND PERMISSIONS
+- A user can belong to multiple teams.
+- A user can be a manager of multiple explicitly assigned teams.
+- Team manager permissions are scoped to their assigned teams.
+- Employees can view innovations across all teams.
+- Team managers can create, edit, update status, update anticipated release dates, and archive innovations belonging to their assigned teams.
+- Admins have organization-wide management permissions, including user roles, teams, and innovation ownership.
+- Employee is the default access level.
+- Manager authority is team-specific.
+- Admin authority is organization-wide.
+- Do not automatically grant manager or admin privileges.
+
+2. INNOVATION OWNERSHIP
+- Every innovation must belong to exactly one owning team.
+- The creator is automatically recorded.
+- The responsible person is optional and limited to one user.
+- If assigned, the responsible person must belong to the innovation's owning team.
+
+3. INNOVATION FIELDS
+Required:
+- Title
+- Description
+- Owning team
+- Type
+- Status
+
+Optional:
+- Responsible person
+- Priority
+- Start date
+- Anticipated release date
+
+Initial innovation types:
+- Application
+- Internal Tool
+- Feature Enhancement
+- Business Process
+- Standard/Certification
+- Other Development
+
+Initial statuses:
+- Planned
+- In Progress
+- On Hold
+- Completed
+
+Status defaults to Planned.
+
+4. STATUS LIFECYCLE
+- Authorized users may transition between any of the four statuses.
+- Completed innovations can be reopened.
+- Record every status change in activity history.
+
+5. ARCHIVING AND DELETION
+- Archiving is reversible.
+- Archived innovations are hidden by default.
+- Authorized users can view archived innovations and restore them.
+- Ordinary application actions must not permanently delete innovations.
+- Preserve innovation history.
+- Defer permanent deletion and retention policies until separately approved.
+
+6. DATE AND ROADMAP RULES
+- Start date and anticipated release date are optional calendar dates.
+- If both are supplied, start date cannot be later than anticipated release date.
+- Use calendar quarters:
+  Q1: January–March
+  Q2: April–June
+  Q3: July–September
+  Q4: October–December
+- Innovations with planned date ranges should appear in every quarter overlapped by those dates.
+- Use the anticipated release date for single-date placement when no start date exists.
+- Innovations without dates appear in a separate Unscheduled section.
+- Do not invent a fiscal calendar or timezone policy. Mark the company-wide timezone as deferred if needed.
+
+7. ACTIVITY HISTORY
+Record these events:
+- Innovation created
+- Status changed
+- Description updated
+- Anticipated release date changed
+- Innovation archived
+- Innovation restored
+
+Activity history must:
+- Be recorded server-side.
+- Be append-only through ordinary application behavior.
+- Be visible only to users authorized to view the associated innovation.
+- Preserve actor and event timestamps.
+- Avoid storing sensitive information unnecessarily.
+
+8. TEAMS
+Initial teams:
+- ITA
+- DATA
+- ITS
+- Corporate
+- Research
+- Other
+
+Treat Other as a fixed initial team.
+Defer team renaming, deletion, and advanced team lifecycle management.
+
+9. AUTHENTICATION
+- Preserve the current authentication implementation for now.
+- Do not implement Microsoft Entra ID SSO yet.
+- Do not change existing registration or login behavior in this documentation task.
+- Document the future direction of administrator-controlled role assignment.
+- No automatic manager/admin permissions.
+
+10. TECHNICAL CONVENTIONS
+- Store fixed status and type values as database strings.
+- Validate them using Laravel backed enums.
+- Use foreign keys for relationships.
+- Enforce authorization on the backend.
+- Never trust frontend-supplied team ownership or manager scope.
+
+DOCUMENTATION TASKS
+
+1. Update docs/DECISIONS.md:
+   - Mark the above decisions as APPROVED.
+   - Clearly separate approved decisions from deferred decisions.
+   - Record any remaining unresolved implementation details.
+
+2. Update docs/REQUIREMENTS.md:
+   - Reflect the approved permissions, fields, statuses, ownership, lifecycle, and roadmap behavior.
+   - Avoid contradicting DECISIONS.md.
+
+3. Update docs/DATABASE.md:
+   - Reflect the approved relationships and constraints.
+   - Document the expected user/team membership and team-manager assignment design.
+   - Document innovation ownership and optional responsible person.
+   - Document activity history and archive behavior.
+   - Do not generate migrations or modify database tables.
+   - If a precise schema decision remains open, clearly mark it for schema review rather than inventing it.
+
+4. Update docs/ARCHITECTURE.md:
+   - Reflect the approved authorization boundaries and backend responsibilities.
+   - Preserve the existing Laravel + React + Inertia architecture.
+
+5. Update docs/SECURITY.md:
+   - Include explicit output encoding and XSS prevention guidance.
+   - Document team ownership enforcement, IDOR/BOLA prevention, and server-side authorization.
+   - Include protection against mass assignment and unauthorized role escalation.
+
+6. Update docs/progress.md:
+   - Mark product decision approval as completed.
+   - Set the next milestone to final database schema design and review.
+
+IMPORTANT CONSTRAINTS
+- Do not modify application source code.
+- Do not create migrations.
+- Do not modify database tables or records.
+- Do not change authentication behavior.
+- Do not install packages.
+- Do not overwrite unrelated user changes.
+- Preserve existing useful documentation.
+- Follow AGENTS.md.
+
+FINAL REPORT
+Summarize:
+- Documentation files changed.
+- Approved decisions recorded.
+- Remaining deferred decisions.
+- Proposed database relationships.
+- Any inconsistencies that still need my attention.
+
+Do not begin implementation until the documentation update is complete.
+
+---------------------------
+
+
+We have completed the approved product decisions and documentation updates.
+
+Our next milestone is DATABASE SCHEMA DESIGN AND REVIEW.
+
+Before creating any migrations, I want you to design the proposed database schema for the Innovation Roadmap application.
+
+READ:
+- AGENTS.md
+- docs/REQUIREMENTS.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/progress.md
+
+INSPECT:
+- Existing Laravel models
+- Existing migrations
+- Existing database tables
+- Existing authentication-related tables
+- Current Laravel version and database configuration
+
+Use Laravel Boost MCP tools where appropriate to inspect the existing Laravel application and database schema.
+
+DESIGN TASKS:
+
+1. Propose the complete database table structure.
+
+2. For every proposed table, document:
+   - Table name
+   - Column names
+   - Data types
+   - Required or nullable
+   - Primary keys
+   - Foreign keys
+   - Default values
+   - Unique constraints
+   - Indexes
+
+3. Explain the relationships between:
+   - Users
+   - Teams
+   - Team memberships
+   - Team manager assignments
+   - Innovations
+   - Innovation creators
+   - Responsible persons
+   - Innovation activity history
+
+4. Pay particular attention to:
+   - Multiple team memberships
+   - Team-specific manager permissions
+   - Exactly one owning team per innovation
+   - Optional responsible person belonging to the owning team
+   - Reversible archiving
+   - Append-only activity history
+   - Status and type values stored as strings and validated using Laravel backed enums
+
+5. Evaluate how to represent organization-wide admin permissions separately from team-specific manager permissions.
+
+6. Identify database constraints that should enforce business rules and those that must be enforced through Laravel application logic.
+
+7. Explain how the schema prevents inconsistent ownership and invalid relationships.
+
+8. Review whether any existing Laravel starter tables can be reused.
+
+DELIVERABLES:
+
+Create a proposed schema document at:
+docs/SCHEMA_PROPOSAL.md
+
+Include:
+- Entity relationship diagram using Mermaid
+- Table-by-table schema
+- Relationship explanations
+- Foreign key behavior
+- Index recommendations
+- Business-rule enforcement
+- Security considerations
+- Open questions or implementation limitations
+
+IMPORTANT CONSTRAINTS:
+- Do not create migrations.
+- Do not modify existing database tables or records.
+- Do not create or modify application models.
+- Do not change authentication.
+- Do not install packages.
+- Do not invent requirements.
+- Clearly identify proposed implementation choices that still require approval.
+- Preserve existing documentation and unrelated user changes.
+
+Update docs/progress.md to indicate that the schema proposal has been prepared and is awaiting review.
+
+At the end, explain the proposed schema in beginner-friendly language and list the decisions that still require my approval.
+------------
+
+We have now approved all remaining database schema decisions for the Innovation Roadmap application.
+
+Your task is to finalize docs/SCHEMA_PROPOSAL.md and synchronize the related project documentation.
+
+READ:
+- AGENTS.md
+- docs/REQUIREMENTS.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/SCHEMA_PROPOSAL.md
+- docs/progress.md
+
+APPROVED FINAL SCHEMA DECISIONS
+
+1. ADMIN PERMISSIONS
+- Keep users.is_admin as a boolean.
+- Default must be false.
+- It represents organization-wide administrator authority.
+- Never allow ordinary users to modify this field through mass assignment or frontend requests.
+
+2. MANAGER MEMBERSHIP
+- A manager must belong to every team they are assigned to manage.
+- Enforce this relationship using a composite foreign key:
+  team_manager_assignments(user_id, team_id)
+  references
+  team_memberships(user_id, team_id).
+- Preserve separate membership and manager-assignment tables.
+- Membership alone must not grant management permissions.
+
+3. PRIORITY
+- Priority is optional.
+- Allowed values:
+  Low
+  Medium
+  High
+- Store as a nullable string.
+- Validate through a Laravel backed enum.
+- Default is NULL.
+
+4. ACTIVITY DETAILS
+- Record old and new status values for status changes.
+- Record old and new date values for anticipated release date changes.
+- Record description_updated events without storing full description snapshots.
+- Do not store unnecessary sensitive content in activity details.
+- Keep activity records append-only through ordinary application behavior.
+
+5. ARCHIVE RESTORATION
+- Assigned team managers may restore archived innovations belonging to their assigned teams.
+- Administrators may restore innovations across all teams.
+- Preserve archived_at and archived_by_user_id metadata behavior.
+- Record archive and restoration events in activity history.
+
+6. ROADMAP DATE RULES
+- If both start_date and anticipated_release_date exist, show the innovation in every overlapping calendar quarter.
+- If only anticipated_release_date exists, show it in that release quarter.
+- If only start_date exists, show it in that start quarter only.
+- If neither date exists, show it under Unscheduled.
+- Do not invent a fiscal calendar.
+- Display timezone remains deferred.
+
+7. ACTIVITY TIMESTAMPS
+- Store activity timestamps in UTC.
+- Keep occurred_at as a timestamp.
+- Defer company-wide display timezone selection.
+- Document UTC storage and timezone conversion responsibilities.
+
+SCHEMA FINALIZATION TASKS
+
+1. Update docs/SCHEMA_PROPOSAL.md:
+- Mark all seven decisions above as approved.
+- Remove them from unresolved questions.
+- Update the entity relationship diagram if needed.
+- Update the table definitions and foreign keys.
+- Update the priority field and allowed values.
+- Update activity details examples and event descriptions.
+- Update roadmap date behavior.
+- Update archive restoration permissions.
+- Update timestamp handling.
+
+2. Review all remaining schema questions.
+- Keep genuinely deferred decisions clearly labeled.
+- Do not invent additional requirements.
+- Do not treat implementation details as approved product requirements.
+
+3. Synchronize documentation:
+- Update docs/DATABASE.md with the finalized proposed relationships and constraints.
+- Update docs/DECISIONS.md with the seven newly approved decisions.
+- Update docs/REQUIREMENTS.md if any behavior needs clarification.
+- Update docs/ARCHITECTURE.md if backend responsibilities need clarification.
+- Update docs/SECURITY.md where necessary.
+- Update docs/progress.md to mark schema design as finalized and awaiting implementation.
+
+4. Verify consistency:
+- Check that all documents agree about manager membership.
+- Check that admin permissions are organization-wide.
+- Check that managers can archive and restore only within assigned teams.
+- Check that priority is optional.
+- Check that activity details do not contain full description snapshots.
+- Check that roadmap date rules cover all four date combinations.
+- Check that UTC timestamp storage is documented consistently.
+
+IMPORTANT:
+- Do not create migrations.
+- Do not modify application source code.
+- Do not modify database tables or records.
+- Do not change authentication behavior.
+- Do not install packages.
+- Do not overwrite unrelated user changes.
+- Follow AGENTS.md.
+
+FINAL REPORT:
+Provide:
+- Files modified.
+- Final table list.
+- Final relationship summary.
+- Remaining deferred decisions.
+- Any database constraints that need special attention during migration implementation.
+- Confirmation that no application code or database schema was changed.
+
+The goal is a finalized, internally consistent database design ready for migration planning.
+------------------
+
+We have finalized the database schema documentation.
+
+Now prepare a database migration implementation plan.
+
+Read:
+- AGENTS.md
+- docs/SCHEMA_PROPOSAL.md
+- docs/DATABASE.md
+- docs/ARCHITECTURE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/progress.md
+
+Use Laravel Boost to inspect the actual project database configuration and existing database structure where appropriate.
+
+TASK:
+
+1. Determine the correct migration order for:
+   - users table modification (is_admin)
+   - teams
+   - team_memberships
+   - team_manager_assignments
+   - innovations
+   - innovation_activities
+
+2. Explain how to implement:
+   - Composite primary keys
+   - Composite foreign keys
+   - Nullable composite foreign keys
+   - Restrictive delete behavior
+   - Indexes
+   - Check constraints
+   - UTC activity timestamps
+
+3. Identify any Laravel Schema Builder limitations that may require raw SQL.
+
+4. Check compatibility with:
+   - Configured MySQL version
+   - Configured test database
+   - Laravel 12 migration conventions
+
+5. Plan the following implementation files:
+   - Migrations
+   - Eloquent models
+   - Model relationships
+   - Factories
+   - Seeders
+
+6. Identify which constraints should be tested after migrations run.
+
+IMPORTANT:
+- Do not create or modify migrations.
+- Do not modify application source code.
+- Do not change the database.
+- Do not install packages.
+- Do not change authentication.
+- Preserve unrelated user changes.
+- Follow AGENTS.md.
+
+FINAL REPORT:
+Provide the proposed implementation order, files to create or modify, technical risks, testing strategy, and any decisions that still require clarification.
+
+Wait for approval before implementing anything.
+
+-----------------
+
+
+The database migration implementation plan has been reviewed and approved.
+
+Implement STAGE 1 ONLY: database migrations.
+
+Before implementing, read:
+- AGENTS.md
+- docs/SCHEMA_PROPOSAL.md
+- docs/DATABASE.md
+- docs/ARCHITECTURE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+
+Use Laravel Boost to inspect the current database configuration and existing schema.
+
+IMPLEMENT:
+
+1. Add is_admin to users:
+   - Boolean
+   - NOT NULL
+   - Default false
+
+2. Create teams.
+
+3. Create team_memberships:
+   - Composite primary key (user_id, team_id)
+   - Foreign keys to users and teams
+   - Appropriate reverse index
+
+4. Create team_manager_assignments:
+   - Composite primary key (user_id, team_id)
+   - Foreign keys to users and teams
+   - Composite foreign key referencing team_memberships(user_id, team_id)
+   - Appropriate indexes
+
+5. Create innovations:
+   - Follow docs/SCHEMA_PROPOSAL.md exactly.
+   - Include the composite responsible-person/team foreign key.
+   - Include archive metadata.
+   - Include the approved priority field.
+   - Include the required indexes and constraints.
+
+6. Create innovation_activities:
+   - Follow the approved activity schema.
+   - Store occurred_at in UTC.
+   - Include the required foreign keys and indexes.
+
+7. Configure the MySQL connection timezone as UTC using Laravel's supported database configuration.
+
+IMPORTANT TECHNICAL REQUIREMENTS:
+
+- Use Laravel 12 migration conventions.
+- Use explicit, short names for foreign keys and indexes.
+- Preserve restrictive delete behavior.
+- Verify nullable composite foreign-key behavior.
+- Implement date-order and archive-metadata constraints for both MySQL and SQLite.
+- SQLite supports CHECK constraints, but Laravel Schema Builder has no built-in CHECK method. Choose a maintainable migration-compatible solution.
+- Ensure all migrations have working down() methods.
+- Do not modify existing users migration files; use a new migration to add is_admin.
+- Do not modify authentication behavior.
+
+SCOPE RESTRICTIONS:
+
+- Do not create Eloquent models yet.
+- Do not create factories or seeders yet.
+- Do not create controllers, routes, or frontend code.
+- Do not install packages.
+- Do not drop or reset the database.
+- Do not use migrate:fresh or migrate:refresh.
+- Do not delete existing records.
+- Preserve unrelated user changes, especially promt-notes.txt.
+
+TESTING:
+
+1. Run the migrations against the configured MySQL database.
+2. Verify the resulting tables, columns, indexes, and foreign keys using Laravel Boost.
+3. Verify rollback behavior where safe.
+4. Verify SQLite migration compatibility using a separate in-memory test connection.
+5. Do not reset or destroy the existing MySQL database.
+
+If a migration fails, investigate and fix the migration rather than resetting the database.
+
+FINAL REPORT:
+
+- Migrations created.
+- Constraints and indexes implemented.
+- MySQL migration result.
+- SQLite compatibility result.
+- Any unresolved issues.
+- Confirmation that existing data was preserved.
+- Confirmation that no application features or authentication behavior were changed.
+
+-------------
+
+
+We have completed Stage 1: database migrations.
+
+Now implement STAGE 2 ONLY: Eloquent models and relationships.
+
+Read the following first:
+- AGENTS.md
+- docs/SCHEMA_PROPOSAL.md
+- docs/DATABASE.md
+- docs/ARCHITECTURE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+
+Use Laravel Boost to inspect the actual database schema and verify the implemented table and column names before writing code.
+
+TASK 1: CREATE MODELS
+
+Create:
+- app/Models/Team.php
+- app/Models/Innovation.php
+- app/Models/InnovationActivity.php
+
+Update:
+- app/Models/User.php
+
+TASK 2: IMPLEMENT RELATIONSHIPS
+
+User:
+- teams (membership relationship)
+- managedTeams (manager assignment relationship)
+- createdInnovations
+- responsibleInnovations
+- innovationActivities
+
+Team:
+- members
+- managers
+- innovations
+
+Innovation:
+- owningTeam
+- creator
+- responsiblePerson
+- activities
+- archivedBy
+
+InnovationActivity:
+- innovation
+- actor
+
+Use appropriate Eloquent relationship methods and explicit pivot table/foreign key names where necessary.
+
+TASK 3: MODEL CONFIGURATION
+
+- Match each model to the actual migration schema.
+- Configure fillable or guarded attributes carefully.
+- Never allow ordinary mass assignment of is_admin, creator IDs, archive actor IDs, or other server-controlled fields.
+- Ensure archived records can be queried appropriately.
+- Use casts for dates, timestamps, and other appropriate fields.
+- Use the approved status, type, and priority design where applicable, but do not create enums yet. That belongs to Stage 3.
+
+TASK 4: IMPORTANT CONSTRAINTS
+
+- Do not create standalone Eloquent models for team_memberships or team_manager_assignments.
+- Do not add controllers, routes, policies, or frontend code.
+- Do not create factories or seeders yet.
+- Do not change migrations or database records.
+- Do not change authentication behavior.
+- Do not install packages.
+- Preserve unrelated user changes, including promt-notes.txt.
+
+TASK 5: VERIFICATION
+
+- Verify that every relationship references existing columns.
+- Check relationship definitions against the actual database schema.
+- Add focused model relationship tests if appropriate, but do not create unrelated tests.
+- Run relevant tests and Laravel Pint if available.
+- Use Laravel Boost for database inspection where useful.
+
+If a relationship cannot be implemented correctly because of the current schema, explain the issue instead of silently changing the database design.
+
+FINAL REPORT:
+- Files created and modified.
+- Relationships implemented.
+- Any special relationship limitations.
+- Tests executed and results.
+- Confirmation that no migrations or database records were changed.
+
+---------------------------------
+
+We have completed Stage 2: Eloquent models and relationships.
+
+Now implement STAGE 3 ONLY: enums, factories, and seeders.
+
+FIRST:
+Read:
+- AGENTS.md
+- docs/SCHEMA_PROPOSAL.md
+- docs/DATABASE.md
+- docs/REQUIREMENTS.md
+- docs/DECISIONS.md
+- docs/ARCHITECTURE.md
+
+Use Laravel Boost to inspect the actual database schema where necessary.
+
+Review the existing models and relationships before implementation. Do not assume their structure; use the actual code.
+
+TASK 1: CREATE BACKED ENUMS
+
+Create the following enums under app/Enums:
+
+InnovationStatus:
+- Planned
+- In Progress
+- On Hold
+- Completed
+
+InnovationType:
+- Application
+- Internal Tool
+- Feature Enhancement
+- Business Process
+- Standard/Certification
+- Other Development
+
+InnovationPriority:
+- Low
+- Medium
+- High
+
+Requirements:
+- Use string-backed PHP enums.
+- Use the exact approved values.
+- Keep enum names and values consistent with the existing schema.
+- Do not add unapproved values or business rules.
+
+TASK 2: CREATE FACTORIES
+
+Create or update:
+
+- TeamFactory
+- InnovationFactory
+- InnovationActivityFactory
+- UserFactory
+
+Requirements:
+
+UserFactory:
+- Default users must not be administrators.
+- Add an explicit administrator state for tests.
+- Do not automatically assign administrator or manager permissions.
+
+TeamFactory:
+- Generate valid team records.
+
+InnovationFactory:
+- Generate valid innovation records.
+- Use valid status, type, and optional priority values.
+- Respect all required fields and foreign keys.
+- Ensure the owning team exists.
+- If responsible_user_id is populated, ensure the responsible user is a member of the owning team.
+- Generate valid dates that satisfy database constraints.
+- Respect archive metadata constraints.
+
+InnovationActivityFactory:
+- Generate valid activity records.
+- Associate each activity with an existing innovation and actor.
+- Use approved event types.
+- Generate appropriate event details without full description snapshots.
+- Use UTC timestamps.
+
+TASK 3: CREATE TEAM SEEDER
+
+Create TeamSeeder with exactly these initial teams:
+
+- ITA
+- DATA
+- ITS
+- Corporate
+- Research
+- Other
+
+Requirements:
+- Make the seeder safe to run more than once.
+- Avoid duplicate team records.
+- Do not create users, managers, or administrator assignments.
+- Register TeamSeeder in DatabaseSeeder.
+
+TASK 4: VERIFY
+
+- Verify enum values against the approved documentation.
+- Verify factories respect actual database constraints.
+- Verify responsible-person membership is correctly established.
+- Verify factories work with SQLite in-memory tests.
+- Verify the team seeder can run repeatedly without duplicates.
+- Run relevant tests and Laravel Pint if available.
+
+SCOPE RESTRICTIONS:
+
+- Do not create controllers, routes, policies, or frontend code.
+- Do not modify migrations.
+- Do not modify existing database schema.
+- Do not change authentication behavior.
+- Do not install packages.
+- Do not run destructive database commands.
+- Preserve unrelated user changes, especially promt-notes.txt.
+- Do not automatically grant manager or administrator permissions.
+
+FINAL REPORT:
+
+- Files created and modified.
+- Enum values implemented.
+- Factories implemented.
+- Seeder implementation.
+- Tests executed and results.
+- Any limitations or unresolved issues.
+- Confirmation that no migrations or database schema were changed.
+
+----------------------------------------------------------
+
+
+We have completed:
+
+- Stage 1: Database migrations
+- Stage 2: Eloquent models and relationships
+- Stage 3: Enums, factories, and seeders
+
+Now implement STAGE 4 ONLY: database testing and verification.
+
+FIRST:
+Read:
+- AGENTS.md
+- docs/SCHEMA_PROPOSAL.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/progress.md
+
+Inspect the actual migrations, models, enums, factories, and seeders before writing tests.
+
+Use Laravel Boost to inspect the current MySQL schema where appropriate.
+
+TASK 1: DATABASE CONSTRAINT TESTS
+
+Create focused tests for:
+
+1. Team membership:
+   - Valid membership succeeds.
+   - Duplicate membership is rejected.
+   - Missing user or team is rejected.
+
+2. Manager assignments:
+   - Manager assignment requires matching team membership.
+   - Duplicate manager assignment is rejected.
+   - Membership alone does not create manager authority.
+
+3. Innovation ownership:
+   - Innovation requires a valid owning team.
+   - Creator must reference an existing user.
+   - Responsible person must belong to the owning team.
+   - Invalid responsible-person/team combinations are rejected.
+
+4. Status, type, and priority:
+   - Status defaults to Planned.
+   - Only approved enum values are accepted by application validation.
+   - Priority may be NULL.
+   - Only Low, Medium, and High are accepted.
+
+5. Dates and archive metadata:
+   - Start date cannot exceed anticipated release date.
+   - Archive timestamp and archive actor must satisfy the schema constraints.
+   - Valid archived and unarchived records work.
+
+6. Activity history:
+   - Activity references a valid innovation and actor.
+   - Event details follow the approved format.
+   - Full description snapshots are not stored.
+   - Activity timestamps use UTC.
+
+7. Restrictive deletion:
+   - Referenced teams cannot be deleted.
+   - Referenced users cannot be deleted where history or ownership must be preserved.
+   - Innovations with activity history cannot be deleted.
+
+TASK 2: FACTORY AND SEEDER TESTS
+
+Verify:
+- All factories create valid records.
+- InnovationFactory creates valid responsible-person membership when applicable.
+- TeamSeeder creates exactly the six initial teams.
+- Running TeamSeeder more than once does not create duplicates.
+- UserFactory defaults to non-admin users.
+- Administrator factory state works without granting manager assignments.
+
+TASK 3: DATABASE ENGINE VERIFICATION
+
+The configured PHPUnit environment uses SQLite in-memory, while the application uses MySQL 8.4.
+
+- Run the automated tests using the configured SQLite test database.
+- Verify foreign key enforcement is enabled.
+- Verify CHECK constraints or equivalent rules actually work.
+- Verify MySQL-specific behavior against the existing MySQL database without dropping or resetting it.
+- If safe MySQL integration tests are not configured, report that limitation rather than modifying the database or claiming MySQL behavior was tested.
+
+TASK 4: QUALITY CHECKS
+
+- Run relevant Pest tests.
+- Run the full test suite if practical.
+- Run Laravel Pint.
+- Fix issues caused by this implementation where appropriate.
+- Do not weaken existing constraints just to make tests pass.
+
+IMPORTANT:
+- Do not create or modify migrations unless a genuine schema defect is discovered. If one is found, stop and report it before changing the schema.
+- Do not create controllers, routes, or frontend code.
+- Do not change authentication behavior.
+- Do not install packages.
+- Do not run migrate:fresh, migrate:refresh, or destructive database commands.
+- Preserve unrelated user changes, especially promt-notes.txt.
+
+Update docs/progress.md with the verification results.
+
+FINAL REPORT:
+- Tests created.
+- Tests executed and results.
+- SQLite verification results.
+- MySQL verification results.
+- Any uncovered constraints or limitations.
+- Pint result.
+- Files modified.
+- Confirmation that no existing database records were deleted.
+
+------------------------------
+
+
+We are now starting Stage 5: Roadmap UI implementation.
+
+IMPORTANT REFERENCE:
+Read and inspect this image before writing any code:
+
+docs/design/innovation-roadmap-mockup.png
+
+This is the official UI reference provided by our COO. Follow its layout and visual design as closely as possible.
+
+PROJECT CONTEXT:
+- Read AGENTS.md first.
+- Read the relevant project documentation, especially:
+  - docs/REQUIREMENTS.md
+  - docs/ARCHITECTURE.md
+  - docs/DATABASE.md
+  - docs/SECURITY.md
+  - docs/DECISIONS.md
+  - docs/progress.md
+- Inspect the existing Laravel, React, Inertia, TypeScript, Tailwind, and shadcn/ui implementation before making changes.
+- Use Laravel Boost tools when useful for inspecting the project.
+
+OBJECTIVE:
+Implement the Roadmap page based on the COO's mockup.
+
+DESIGN REQUIREMENTS:
+
+1. Header
+- Display "Innovation Roadmap" as the page title.
+- Include the subtitle from the mockup.
+- Display a last-synced timestamp.
+- DO NOT include the ORIMA logo.
+- Do not recreate the logo using text, icons, or placeholders.
+
+2. Main navigation
+- Provide two main tabs:
+  - Roadmap
+  - Overview
+- Roadmap is the current page.
+- Keep Overview as a separate section/page for a later implementation stage.
+- Inspect existing routes and dashboard implementation before deciding how to connect the Overview tab.
+- Do not implement the Overview dashboard in this stage.
+
+3. Roadmap controls
+- Timeline and List view selector.
+- Team filters.
+- Status filters.
+- Innovation count.
+
+4. Timeline
+- Teams displayed as horizontal swimlanes.
+- Calendar quarters displayed as columns.
+- Each innovation appears as a card in its corresponding team and quarter.
+- Cards display innovation title, status, and anticipated release month.
+- Support multiple innovations in one quarter.
+- Make the timeline horizontally scrollable when necessary.
+- Handle innovations without an anticipated release date appropriately.
+
+5. Innovation details panel
+- Display the selected innovation's:
+  - Title
+  - Description
+  - Status
+  - Anticipated release
+  - Team
+  - Type
+  - Who it affects
+  - Contact
+  - Source
+  - Last updated
+- Include a Change History section.
+- Use realistic dummy data where fields are not yet available in the approved schema.
+- Clearly separate sample data from actual application data.
+
+VISUAL DESIGN:
+- Follow the mockup's warm off-white background.
+- Use dark navy for important headers and selected navigation elements.
+- Use white cards with subtle borders and rounded corners.
+- Keep typography compact, readable, and professional.
+- Preserve the mockup's spacing, proportions, and general layout.
+- Make the page responsive for desktop and tablet.
+
+IMPORTANT DATA RULES:
+Use the approved project documentation as the source of truth.
+
+Do not silently introduce new database statuses or team names from the mockup.
+
+Use the approved statuses:
+- Planned
+- In Progress
+- On Hold
+- Completed
+
+Use the approved teams:
+- ITA
+- DATA
+- ITS
+- Corporate
+- Research
+- Other
+
+The mockup's sample terminology such as Piloting, Released, and Paused must not become new application statuses.
+
+IMPLEMENTATION SCOPE:
+- UI only, using dummy data.
+- No database integration.
+- No migrations or schema changes.
+- No backend CRUD implementation.
+- No authentication or authorization changes.
+- No new packages unless absolutely necessary.
+- Reuse existing components and dependencies.
+- Do not modify unrelated files.
+
+QUALITY REQUIREMENTS:
+- Follow the existing Laravel + React + Inertia architecture.
+- Use TypeScript types for the dummy data.
+- Keep components organized and reusable.
+- Make Timeline/List selection functional.
+- Make team and status filters functional.
+- Make innovation card selection update the details panel.
+- Provide appropriate empty states.
+- Ensure there are no TypeScript errors or build errors.
+
+Before finishing:
+1. Run the relevant frontend build and TypeScript checks.
+2. Run the existing test suite if appropriate.
+3. Inspect your changes for unintended modifications.
+4. Preserve the existing modified promt-notes.txt file. Do not overwrite or revert it.
+5. Update docs/progress.md to record Stage 5 completion and any remaining limitations.
+
+WORKFLOW:
+First inspect the mockup and existing project structure.
+Then briefly explain the implementation plan.
+After that, implement Stage 5 only.
+
+Do not proceed to the Overview dashboard or database integration.
+-------------------------------
+
+
+Inspect the current routing and layout implementation for /roadmap and /dashboard.
+
+I want to understand why:
+- /roadmap displays the custom COO-inspired Roadmap interface.
+- /dashboard displays the default Laravel React starter-kit sidebar and navigation.
+
+Do not modify any files yet.
+
+Inspect:
+1. routes/web.php
+2. The Roadmap page and its layout.
+3. The existing dashboard page and its layout.
+4. Shared application layouts and navigation components.
+5. Authentication middleware applied to both routes.
+
+Then explain:
+- Which layout each page currently uses.
+- Why they look different.
+- Whether the Roadmap page is authenticated.
+- The safest way to make Roadmap and Overview share the custom application navigation without breaking authentication or the existing starter-kit functionality.
+
+Preserve all existing work and do not modify promt-notes.txt.
+
+--------------------
+
+
+Implement Stage 5.1: Shared Innovation Roadmap application layout.
+
+CONTEXT:
+Codex has inspected the current implementation and confirmed:
+- /roadmap uses resources/js/pages/roadmap.tsx with its own custom layout.
+- /dashboard uses the default Laravel AppLayout and starter-kit sidebar.
+- Both routes are already protected by auth middleware.
+
+OBJECTIVE:
+Extract the existing custom Roadmap header and navigation into a reusable application layout or shared component.
+
+REQUIREMENTS:
+
+1. Create a reusable custom application layout.
+2. Move the existing Roadmap header and navigation into the shared layout.
+3. Support an active navigation state for:
+   - Roadmap (/roadmap)
+   - Overview (/overview)
+4. Keep the existing COO-inspired design.
+5. Do not include the ORIMA logo.
+6. Do not display the Laravel starter-kit sidebar or branding.
+7. Update the existing Roadmap page to use the shared layout.
+8. Create the /overview route and a minimal placeholder page using the same shared layout. Do not implement the actual Overview dashboard yet.
+9. Keep both routes inside the existing auth middleware group.
+10. Keep /dashboard and the default starter-kit layout unchanged.
+
+IMPORTANT:
+- Preserve the current Roadmap timeline, filters, innovation cards, details panel, and dummy data.
+- Do not change database schemas or migrations.
+- Do not implement CRUD or role permissions.
+- Do not install additional packages.
+- Reuse existing components and styling where possible.
+- Preserve promt-notes.txt and all unrelated changes.
+
+BEFORE IMPLEMENTING:
+Inspect the existing components and explain briefly how you intend to extract the shared layout.
+
+AFTER IMPLEMENTING:
+- Run the frontend production build.
+- Run relevant tests.
+- Check that /roadmap and /overview use the shared layout.
+- Confirm both routes still require authentication.
+- Update docs/progress.md.
+
+Implement only Stage 5.1.
+
+------------------------------------------------
+
+
+We are starting Stage 6: Overview Dashboard UI.
+
+CONTEXT:
+Stage 5 and Stage 5.1 are complete.
+
+- /roadmap contains the COO-inspired Roadmap interface.
+- /overview is a placeholder using the shared application layout.
+- /dashboard remains the original Laravel starter-kit dashboard.
+- Both /roadmap and /overview are authenticated.
+- The shared navigation and visual design are already implemented.
+
+OBJECTIVE:
+Build the Overview dashboard at /overview.
+
+BEFORE IMPLEMENTATION:
+1. Read AGENTS.md and relevant project documentation.
+2. Read docs/progress.md.
+3. Inspect the existing shared application layout.
+4. Inspect the Roadmap dummy data and existing components.
+5. Reuse existing design patterns and data structures where appropriate.
+
+UI REQUIREMENTS:
+
+1. KPI cards:
+- Total Innovations
+- Planned
+- In Progress
+- On Hold
+- Completed
+
+2. Status visualization:
+- Show innovation counts grouped by status.
+- Use an existing chart dependency if available.
+- Do not install another chart package.
+
+3. Upcoming Releases:
+- Show innovations with upcoming anticipated release dates.
+- Display title, team, status, and release date.
+- Handle missing release dates appropriately.
+
+4. Innovation Register:
+- Search by innovation title.
+- Filter by team.
+- Filter by status.
+- Filter by innovation type.
+- Sort by title, team, status, and anticipated release.
+- Pagination.
+- Display title, team, type, status, anticipated release, responsible person, and last updated.
+
+5. Navigation:
+- Keep the shared header and navigation.
+- Overview should be the active navigation tab.
+- Provide a way to navigate to /roadmap.
+
+DESIGN:
+- Follow the existing COO-inspired visual language.
+- Warm off-white background.
+- Navy headings and accents.
+- White cards with subtle borders.
+- Compact, professional typography.
+- Responsive desktop and tablet layouts.
+- No ORIMA logo.
+- No Laravel starter-kit sidebar.
+
+DATA:
+- Use typed dummy data for this stage.
+- Reuse approved statuses, types, and teams from project documentation.
+- Do not introduce new statuses or teams.
+- Keep sample data separate from actual database records.
+
+SCOPE RESTRICTIONS:
+- UI only.
+- Do not connect to the database.
+- Do not create migrations.
+- Do not implement CRUD.
+- Do not implement role permissions.
+- Do not modify authentication.
+- Do not change /roadmap functionality.
+- Do not modify /dashboard.
+- Do not install packages unless absolutely necessary.
+- Preserve promt-notes.txt and unrelated changes.
+
+VERIFICATION:
+- Run npm run build.
+- Run relevant Laravel tests.
+- Check the Overview filters, search, sorting, and pagination.
+- Update docs/progress.md.
+
+Implement Stage 6 only.
+
+------------------------------------
+
+
+We are starting Stage 7: Database Integration.
+
+First, perform Stage 7.1 — Backend Readiness Inspection.
+
+PROJECT CONTEXT:
+- Stage 5: Roadmap UI completed.
+- Stage 5.1: Shared application layout completed.
+- Stage 6: Overview UI completed.
+- Both interfaces currently use dummy data.
+- Database schema proposal has been finalized.
+- Migrations, models, enums, factories, seeders, and database constraint tests have been implemented in previous stages.
+
+OBJECTIVE:
+Inspect the current backend and determine whether it is ready for integration with the Overview and Roadmap interfaces.
+
+INSPECT:
+
+1. Documentation
+- AGENTS.md
+- docs/REQUIREMENTS.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/SCHEMA_PROPOSAL.md
+- docs/progress.md
+
+2. Database
+- Existing migrations and their execution status.
+- Tables, columns, foreign keys, indexes, and constraints.
+- Existing records.
+- Whether the six approved teams are seeded.
+
+3. Models and relationships
+- User
+- Team
+- Innovation
+- InnovationActivity
+- Their relationships, casts, and fillable/guarded attributes.
+
+4. Enums
+- InnovationStatus
+- InnovationType
+- InnovationPriority
+
+5. Factories and seeders
+- Check whether they can generate valid sample innovations.
+- Check whether responsible users belong to the correct teams.
+- Check archive metadata and activity history consistency.
+
+6. Frontend
+- Inspect the current dummy data structures used by /overview and /roadmap.
+- Identify how they map to the database schema.
+- Identify any UI fields that do not currently exist in the approved schema.
+
+7. Testing
+- Inspect existing database constraint tests.
+- Run relevant tests if safe.
+
+IMPORTANT RESTRICTIONS:
+- Inspection only. Do not modify files.
+- Do not run migrate:fresh, migrate:refresh, db:wipe, or destructive database commands.
+- Do not delete or overwrite existing records.
+- Preserve promt-notes.txt.
+- Do not create user accounts yet.
+- Do not implement CRUD, authentication changes, or permissions.
+
+FINAL REPORT:
+Provide:
+1. Current backend readiness.
+2. Existing database tables and migration status.
+3. Missing or incomplete backend functionality.
+4. Mapping between frontend dummy data and database fields.
+5. Any schema gaps or inconsistencies.
+6. A recommended implementation plan for Stage 7.2.
+
+Do not implement anything yet.
+
+-------------
+
+
+We are beginning Stage 7.2: Documentation Synchronization.
+
+CONTEXT:
+The backend readiness inspection is complete.
+
+The roadmap database migrations have been applied.
+Models, relationships, enums, factories, seeders, and database constraint tests exist.
+
+The application currently has:
+- /roadmap: COO-inspired Roadmap UI using dummy data.
+- /overview: Overview dashboard UI using dummy data.
+- /dashboard: Original Laravel starter-kit dashboard.
+
+OBJECTIVE:
+Synchronize the project documentation with the actual implemented application.
+
+READ:
+- AGENTS.md
+- docs/REQUIREMENTS.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/SCHEMA_PROPOSAL.md
+- docs/progress.md
+
+UPDATE DOCUMENTATION TO REFLECT:
+
+1. Database
+- All approved roadmap tables and migrations now exist.
+- Document the six domain tables and their relationships.
+- Document important foreign keys, indexes, and constraints.
+- Record that the current database has zero teams and zero innovations.
+- Record that one user already exists.
+- Clarify that TeamSeeder creates teams only.
+- Clarify that DatabaseSeeder also creates a test user.
+
+2. Architecture
+- Document the authenticated /roadmap and /overview routes.
+- Document the shared application layout.
+- Document that /dashboard still uses the original starter-kit layout.
+- Reflect the actual Laravel and React/Inertia architecture.
+
+3. Requirements
+- Update the status of the Overview and Roadmap UI requirements.
+- Reflect the implemented search, filters, sorting, pagination, and timeline behavior.
+- Distinguish implemented UI behavior from backend functionality that is still pending.
+
+4. Decisions
+- Preserve all previously approved decisions.
+- Do not invent new product or schema decisions.
+
+5. Schema proposal
+- Mark the approved schema as implemented.
+- Do not change the actual database schema.
+
+6. Progress
+- Record completion of Stage 5, Stage 5.1, Stage 6, and Stage 7.1.
+- Record the remaining Stage 7 work.
+
+IMPORTANT:
+- Documentation changes only.
+- Do not modify PHP, TypeScript, routes, migrations, models, factories, or seeders.
+- Do not execute database write commands.
+- Do not create users or teams.
+- Do not run destructive migration commands.
+- Preserve promt-notes.txt and all unrelated changes.
+
+After updating, summarize which documentation files changed and any unresolved inconsistencies.
+
+--------------------
+
+We are starting Stage 7.3: Seed the Approved Teams.
+
+OBJECTIVE:
+Create the six approved team records in the configured MySQL database.
+
+BEFORE EXECUTION:
+1. Read AGENTS.md and docs/DATABASE.md.
+2. Inspect database/seeders/TeamSeeder.php.
+3. Confirm that TeamSeeder creates only the six approved teams.
+4. Confirm that it is idempotent and does not create users, memberships, or manager assignments.
+5. Confirm the configured database connection and current team/user record counts.
+
+APPROVED TEAMS:
+- ITA
+- DATA
+- ITS
+- Corporate
+- Research
+- Other
+
+EXECUTION:
+If all checks pass, run only:
+
+php artisan db:seed --class="Database\Seeders\TeamSeeder"
+
+Do not run DatabaseSeeder.
+
+AFTER EXECUTION:
+1. Verify that all six teams exist.
+2. Verify that no additional users were created.
+3. Verify that no memberships or manager assignments were created.
+4. Report the final record counts.
+
+RESTRICTIONS:
+- Do not run migrate:fresh, migrate:refresh, db:wipe, or other destructive commands.
+- Do not modify migrations or schema.
+- Do not create dummy users.
+- Do not modify application UI or backend code.
+- Preserve promt-notes.txt.
+- If the database connection or seeder behavior is unexpected, stop and report instead of proceeding.
+
+Update docs/progress.md to record Stage 7.3 completion only if the seeding and verification succeed.
+
+-------------
+
+We are starting Stage 7.4: Overview Database Integration.
+
+PROJECT STATUS:
+- Stage 5: Roadmap UI completed.
+- Stage 5.1: Shared application layout completed.
+- Stage 6: Overview UI completed.
+- Stage 7.1: Backend readiness inspection completed.
+- Stage 7.2: Documentation synchronized.
+- Stage 7.3: Six approved teams seeded successfully.
+
+The configured MySQL database currently contains:
+- 6 teams
+- 1 existing user
+- 0 memberships
+- 0 manager assignments
+- 0 innovations
+- 0 innovation activities
+
+OBJECTIVE:
+Replace the Overview page's dummy data with real database-backed data.
+
+IMPORTANT:
+Implement Overview integration only. Do not modify the Roadmap page or its dummy data.
+
+PHASE 1 — INSPECT
+
+Read:
+- AGENTS.md
+- docs/REQUIREMENTS.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/progress.md
+
+Inspect:
+- Current Overview React page and components.
+- Overview dummy data and TypeScript types.
+- Existing Laravel routes and controllers.
+- Innovation, Team, User, and InnovationActivity models.
+- Existing scopes, relationships, and enum casts.
+- Existing tests and project conventions.
+
+Briefly explain the implementation plan before editing files.
+
+PHASE 2 — BACKEND DATA
+
+Implement an authenticated, read-only Inertia data endpoint/page response for /overview.
+
+Requirements:
+
+1. Use active innovations only. Explicitly apply the existing active scope. Do not rely on a global scope.
+
+2. Return KPI counts:
+- Total active innovations.
+- Planned.
+- In Progress.
+- On Hold.
+- Completed.
+
+Counts must represent all matching active records, not just the current pagination page.
+
+3. Return status chart data based on database counts.
+
+4. Return upcoming releases:
+- Only active innovations.
+- Include records with valid anticipated release dates in the upcoming range.
+- Order by anticipated release date.
+- Include title, team, status, and release date.
+- Do not invent dates or sample records.
+
+5. Return the innovation register:
+- Search by title.
+- Filter by team.
+- Filter by status.
+- Filter by type.
+- Sorting by title, team, status, and anticipated release.
+- Server-side pagination.
+
+Use allowlists for filter and sorting values.
+Validate query parameters.
+Use eager loading to avoid N+1 queries.
+Preserve valid filter and search parameters when paginating.
+
+6. Return the six teams from the database for the team filter.
+
+7. Return responsible-person names through the existing relationship where available.
+
+8. Use explicit, structured Inertia props. Do not return raw unrestricted Eloquent models.
+
+9. Do not expose archived innovations in the Overview register or KPI counts.
+
+10. Preserve the existing auth middleware. Do not add or change authentication or role permissions in this stage.
+
+PHASE 3 — FRONTEND INTEGRATION
+
+Replace the Overview dummy data with the actual Inertia props.
+
+Preserve:
+- Existing shared application layout.
+- Existing COO-inspired design.
+- KPI cards.
+- Status visualization.
+- Upcoming releases.
+- Innovation register.
+- Search and filters.
+- Sorting and pagination.
+- Responsive layout.
+
+Requirements:
+- Keep TypeScript types accurate.
+- Make search and filters submit to the backend using query parameters.
+- Preserve filter state when navigating between pagination pages.
+- Display zero counts when no innovations exist.
+- Show a clear empty state when the register has no records.
+- Show an appropriate empty state when there are no upcoming releases.
+- Display "Not scheduled" when the release date is null.
+- Do not display fake responsible-person names.
+
+SCHEMA LIMITATIONS:
+The approved schema does not contain:
+- Who it affects
+- Contact
+- Source
+
+Do not add these fields or invent database values for them.
+
+SCOPE RESTRICTIONS:
+- Overview only.
+- Read-only integration.
+- No CRUD.
+- No migrations or schema changes.
+- No user creation.
+- No memberships or manager assignments.
+- No permission implementation yet.
+- Do not modify /roadmap or its dummy data.
+- Do not modify /dashboard.
+- Do not install packages.
+- Preserve promt-notes.txt and unrelated changes.
+
+TESTING:
+Add focused feature tests for:
+- Empty Overview response.
+- Correct KPI counts.
+- Status chart counts.
+- Upcoming releases.
+- Search.
+- Team, status, and type filters.
+- Sorting.
+- Pagination and preserved query parameters.
+- Archived innovations excluded.
+- Team and responsible-person relationships.
+- Guest access remains redirected to login.
+
+Run tests using the configured PHPUnit SQLite database.
+Do not use destructive commands against the configured MySQL database.
+
+Run:
+- Relevant Pest tests.
+- npm run build.
+- Pint on changed PHP files.
+- Relevant frontend formatting or checks.
+
+Update docs/progress.md only after successful implementation and verification.
+
+FINAL REPORT:
+Explain the files changed, queries implemented, tests performed, and any remaining limitations.
+
+Implement Stage 7.4 only.
+
+-----------------------
+
+
+We are starting Stage 7.5: Roadmap Database Integration.
+
+PROJECT STATUS:
+- Stage 5: Roadmap UI completed.
+- Stage 5.1: Shared application layout completed.
+- Stage 6: Overview UI completed.
+- Stage 7.1: Backend readiness inspection completed.
+- Stage 7.2: Documentation synchronized.
+- Stage 7.3: Six teams seeded.
+- Stage 7.4: Overview database integration completed.
+
+OBJECTIVE:
+Replace all Roadmap dummy data with actual database-backed data.
+
+IMPORTANT:
+The Overview page is already integrated with MySQL.
+Do not break or rewrite its existing implementation.
+
+PHASE 1 — INSPECT
+
+Read:
+- AGENTS.md
+- docs/REQUIREMENTS.md
+- docs/ARCHITECTURE.md
+- docs/DATABASE.md
+- docs/SECURITY.md
+- docs/DECISIONS.md
+- docs/progress.md
+
+Inspect:
+- Current Roadmap page and components.
+- Roadmap dummy data files.
+- Shared application layout.
+- Existing Overview database integration.
+- Laravel routes and controllers.
+- Innovation, Team, User, and InnovationActivity models.
+- Existing activity event types and detail structures.
+
+Explain the implementation plan before editing.
+
+PHASE 2 — BACKEND DATA
+
+Implement authenticated, read-only database integration for /roadmap.
+
+Requirements:
+
+1. Load active innovations only using the existing active scope.
+
+2. Eager-load:
+- Owning team.
+- Responsible person.
+- Creator, if needed by the detail panel.
+- Innovation activities.
+- Activity actors.
+
+3. Return explicit structured Inertia props.
+Do not expose unrestricted raw Eloquent models.
+
+4. Support team and status filters.
+Validate filter values against approved teams and statuses.
+
+5. Return all required Roadmap fields:
+- ID
+- Title
+- Description
+- Team
+- Type
+- Status
+- Start date
+- Anticipated release date
+- Responsible person
+- Last updated
+
+6. Change history:
+- Use innovation_activities.
+- Display event type, timestamp, and actor where available.
+- Interpret old/new status and date details appropriately.
+- Do not invent activity entries.
+- Do not include full description snapshots.
+- Handle innovations with no activity history.
+
+7. Do not expose archived innovations in the active Roadmap.
+
+PHASE 3 — DYNAMIC TIMELINE
+
+Fix the hardcoded Q4 2026 through Q4 2027 timeline.
+
+Requirements:
+- Use calendar quarters, not a fiscal calendar.
+- Support innovations across different years.
+- Do not silently omit innovations outside a fixed date range.
+- Handle start-date-only innovations according to the approved decision: display them in their start quarter only.
+- Handle innovations without start or anticipated release dates in an Unscheduled section.
+- Preserve the existing quarter-overlap placement behavior for dated innovations.
+- Ensure the timeline remains horizontally scrollable when needed.
+- Clearly label calendar years and quarters.
+
+PHASE 4 — FRONTEND INTEGRATION
+
+Replace Roadmap dummy data with the actual Inertia props.
+
+Preserve:
+- COO-inspired visual design.
+- Shared application layout.
+- Timeline and List views.
+- Team and status filters.
+- Innovation cards.
+- Selected innovation details panel.
+- Change history.
+- Responsive behavior.
+
+Remove or clearly omit sample-only detail fields:
+- Who it affects.
+- Contact.
+- Source.
+
+These fields are not part of the approved database schema.
+Do not add them to the database.
+
+Display a proper empty state when there are no active innovations.
+Display an appropriate message when no innovations match the filters.
+
+Do not create fake records to populate the Roadmap.
+
+PHASE 5 — TESTING
+
+Add focused feature tests for:
+- Empty Roadmap response.
+- Populated Roadmap response.
+- Team relationships.
+- Responsible-person relationships.
+- Status filtering.
+- Team filtering.
+- Archived innovations excluded.
+- Innovations with null dates.
+- Start-date-only innovations.
+- Innovations across multiple years.
+- Calendar-quarter placement data.
+- Activity history and actor relationships.
+- Guest access remains redirected to login.
+
+Run tests using the configured PHPUnit SQLite database.
+
+Run:
+- Relevant Pest tests.
+- npm run build.
+- Pint on changed PHP files.
+- Relevant frontend checks.
+
+SCOPE RESTRICTIONS:
+- Roadmap integration only.
+- No CRUD.
+- No migrations or schema changes.
+- No authentication changes.
+- No role or permission implementation.
+- No user creation.
+- No membership or manager assignment creation.
+- Do not modify /overview functionality.
+- Do not modify /dashboard.
+- Do not install packages.
+- Preserve promt-notes.txt and unrelated changes.
+- Do not run destructive commands against MySQL.
+
+Update docs/progress.md only after successful implementation and verification.
+
+FINAL REPORT:
+Explain:
+1. Files changed.
+2. How database data is loaded.
+3. How the dynamic timeline works.
+4. How activity history is displayed.
+5. Tests and build results.
+6. Any remaining limitations.
+
+Implement Stage 7.5 only.

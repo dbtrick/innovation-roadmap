@@ -1,44 +1,63 @@
 # Security Requirements and Practices
 
-This is an internal platform, but internal access does not make every signed-in user trusted for every record or action. Enforce security in Laravel on every request. React visibility and client-side checks are for usability only; they are not access controls.
+This internal platform must enforce access in Laravel on every request. React visibility and client-side checks improve usability but do not grant or restrict access.
 
-## Authentication and roles
+## Current implementation status
 
-The existing authentication and account flows are part of the current application and must be preserved when adding platform features. The platform requires employee, team manager, and administrator roles, but the exact permission matrix and role assignment process are **undecided**. Do not assume that a role name grants a particular action until that matrix is agreed.
+The database tables and Eloquent models exist, and `/roadmap` and `/overview` are protected by the existing authentication middleware. Both pages currently render dummy data and receive no innovation records from Laravel. Innovation controllers, policies, request validation, live-data authorization, and application activity writers are not implemented yet. Authentication middleware alone is not record-level authorization; the requirements below remain mandatory when live data is connected.
 
-Use Laravel authorization policies or equivalent server-side checks for actions on individual innovations and teams. Apply authorization to read, create, update, move, and delete/archive actions as appropriate once those actions are defined. Protect routes with authentication middleware where access requires a signed-in user, then perform action- and record-level authorization in the backend.
+## Authentication, roles, and permissions
+
+- Preserve the existing authentication, registration, and login flows for now. Do not implement Microsoft Entra ID SSO in the MVP.
+- Employee is the default access level. Manager and administrator authority must be explicitly assigned; never grant elevated privileges automatically. The future direction is administrator-controlled role assignment. `users.is_admin` defaults false and must not be mass assignable or accepted from frontend input.
+- Employees may view innovations across all teams.
+- Team managers may manage innovations only within their explicitly assigned teams, with approved actions: create, edit, update status and anticipated release date, archive, and restore. A manager must also be a member of every team assigned to them; membership by itself grants no management authority.
+- Administrators have organization-wide management permissions, including user roles, teams, and innovation ownership.
+- Enforce all remaining action authorization server-side. Do not infer permissions beyond the approved matrix in `REQUIREMENTS.md`.
+
+Use Laravel policies or equivalent backend checks. Protect routes with authentication middleware where required, then authorize the action and record. Apply authorization to read as well as write operations, including dashboard aggregates, filters, nested routes, exports, and background work.
 
 ## Team ownership and IDOR/BOLA prevention
 
-An IDOR (Insecure Direct Object Reference), also called BOLA (Broken Object Level Authorization), occurs when a user changes an identifier in a URL or request and gains access to another record. For every request involving an innovation or team:
+Every innovation belongs to exactly one owning team. Owning team and team-manager scope are authorization boundaries. For every innovation/team request:
 
-- Resolve the record within the set of records the current user may access, or authorize the resolved record with a policy before returning or changing it.
-- Check that the user is allowed to access the record's team. Do this for reads as well as writes.
-- Validate any submitted team identifier against the user's authorized scope and the actual team record. Do not trust a team ID because it came from a select box or hidden field.
-- When moving an innovation between teams, authorize both the existing record and the destination team.
-- Apply the same checks to nested routes, filters, exports, activity history, and background work that loads a record by ID.
-- Return an appropriate not-found or forbidden response without disclosing data the user is not allowed to see.
+- Resolve records through the current user's permitted scope or authorize the resolved record before returning or changing it.
+- Employees may read across teams; team managers' management actions, including archive and restore, must be limited to their explicitly assigned teams; administrators have organization-wide management scope.
+- The database composite foreign key requires each `team_manager_assignments(user_id, team_id)` pair to exist in `team_memberships(user_id, team_id)`. Laravel must still check manager scope for every action; membership alone is not authority.
+- Validate submitted team IDs against actual teams and the actor's authorized scope. Never trust an owning-team ID or manager scope supplied by the frontend, hidden fields, or URL alone.
+- When changing ownership, authorize both the innovation and destination team. Validate that any responsible person belongs to the new owning team.
+- Apply the same checks to activity history, filters, exports, nested routes, and background jobs that load records by ID.
+- Return an appropriate not-found or forbidden response without disclosing unauthorized record data.
 
-Hiding a button or filtering a list in React is not sufficient; a user can submit a request manually.
+Changing the visible team selector or filtering React props is not an authorization check.
 
-## Input validation and mass assignment
+## Validation, mass assignment, and role escalation
 
-- Validate all request data on the server. Use Laravel Form Requests when they make validation and authorization responsibilities clearer.
-- Validate status, type, and team values against the approved product values. Validate IDs and relationships against records the user is allowed to use.
-- Use only validated input when persisting data (`validated()` or an explicit safe subset). Do not pass the entire request payload to a model.
-- Protect Eloquent models from mass assignment. Define narrowly scoped fillable attributes or an appropriately restrictive guarded approach; never make sensitive fields such as role, ownership, or audit actor freely assignable from general user input.
-- Validate request sizes, dates, and required/optional fields after those product rules are agreed. Do not invent limits before then.
+- Validate all input on the server and persist only validated fields or an explicit safe subset.
+- Validate type/status against the approved values using Laravel backed enums. Validate dates and enforce start date <= anticipated release date when both are supplied.
+- Validate optional priority against `Low`, `Medium`, or `High` using a Laravel backed enum.
+- Derive creator, activity actor, role grants, and manager scope from the authenticated server-side context and authorized admin actions; never accept them as general request fields.
+- Protect models from mass assignment with narrowly scoped fillable attributes or an appropriately restrictive guarded strategy. Never permit ordinary innovation forms to update role, creator, manager assignment, ownership, archive actor, or audit fields implicitly.
+- Require explicit administrator authorization for role assignment and organization-wide ownership/team administration. Employee is the default; do not elevate automatically during registration or login.
+- Validate responsible person against owning-team membership on assignment and when ownership changes.
 
-## Inertia and frontend data
+## Output encoding and XSS prevention
 
-- Only send a React page the fields the current user needs and is allowed to see. Do not expose secret or restricted fields in Inertia props on the assumption that the UI will hide them.
-- It is acceptable to pass authorization results as page props to decide whether to display controls, but Laravel must repeat the authorization when the action is submitted.
-- Use Inertia's normal request/form flow and preserve CSRF protection provided by Laravel's web middleware. Do not place secrets in frontend code or props.
+- Treat titles, descriptions, and all user-provided text as untrusted output.
+- Use React's normal escaped text rendering and Laravel's escaped Blade output. Do not render user-provided content as raw HTML or use React `dangerouslySetInnerHTML` without a separately approved, well-maintained sanitization design.
+- If rich text is approved later, sanitize on the server with a strict allowlist and continue encoding output for its context. Validate URL schemes and attributes where user content can contain links.
+- Do not expose secrets, internal-only fields, or unauthorized record data in Inertia props. Send only fields the viewer may access and needs.
 
 ## Activity history
 
-The platform requires innovation activity history, but which events are recorded, who can read them, whether entries are immutable, and retention are **undecided**. Once defined, record the actor and event on the server so clients cannot forge history. Apply the same record and team authorization checks to history views as to the underlying innovation.
+Record the approved events server-side: innovation created, status changed (including old/new status), description updated (without full description snapshots), anticipated release date changed (including old/new dates), innovation archived, and innovation restored. Preserve actor and event timestamps. Store `occurred_at` in UTC; convert it for display only after a company-wide timezone is selected. Ordinary application behavior must append events rather than edit or delete prior entries. Activity visibility follows authorization to view the associated innovation. Avoid unnecessary sensitive values in event details. Retention and permanent deletion policy are deferred.
 
-## Undecided security policy
+## Inertia and request protections
 
-The role permission matrix, team manager scope, employee visibility across teams, team membership management, audit event list, and retention period remain open decisions. Document these rules before implementing authorization behavior; do not infer them from job titles or UI design.
+- Continue using Inertia's normal request/form flow and Laravel web middleware CSRF protection.
+- Authorize again on every submitted action even when the UI hides its controls.
+- Keep server-side validation and backend authorization as the source of truth.
+
+## Deferred policies
+
+Company-wide timezone, permanent deletion/retention, detailed team lifecycle, and unlisted permissions remain deferred. Do not invent rules for these areas; see `DECISIONS.md`.

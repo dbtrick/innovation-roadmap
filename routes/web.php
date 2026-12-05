@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\OverviewController;
+use App\Http\Controllers\RoadmapController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -8,6 +10,10 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('roadmap', RoadmapController::class)->name('roadmap');
+
+    Route::get('overview', OverviewController::class)->name('overview');
+
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
