@@ -1965,3 +1965,151 @@ Explain:
 6. Any remaining limitations.
 
 Implement Stage 7.5 only.
+
+--------------------------------
+
+
+We are proceeding with Stage 7.6 — Overview and Roadmap Integration Verification.
+
+Project:
+C:\Users\Admin\Desktop\Projects\Laravel\innovation-roadmap
+
+Read AGENTS.md and the relevant documentation in docs/ before starting.
+
+OBJECTIVE:
+Verify that the Overview and Roadmap pages are correctly integrated with the database after Stage 7.4 and Stage 7.5.
+
+TASKS:
+
+1. Inspect the Overview and Roadmap controllers/routes and their Inertia props.
+2. Verify that both pages retrieve actual database records rather than frontend dummy data.
+3. Verify Overview:
+   - KPI counts
+   - Status chart counts
+   - Upcoming releases
+   - Search, filters, sorting, and pagination
+4. Verify Roadmap:
+   - Timeline quarter placement
+   - Multiple calendar years
+   - Team and status filters
+   - Timeline and List views
+   - Innovation details
+   - Activity history
+5. Verify archived innovations are excluded from active views.
+6. Verify records with missing dates are handled correctly.
+7. Verify empty states when no innovations exist.
+8. Verify guest access redirects to authentication.
+9. Check for N+1 queries, missing eager loading, and unnecessary data returned to React.
+10. Review existing automated tests and add focused tests only where coverage is missing.
+
+IMPORTANT SAFETY RULES:
+- Do not modify the database schema or migrations.
+- Do not run migrate:fresh, migrate:refresh, db:wipe, or destructive database commands.
+- Do not create or delete real MySQL records.
+- Use SQLite for automated tests.
+- Do not implement CRUD or role-based permissions yet.
+- Do not redesign either page.
+- Do not modify the existing Laravel starter dashboard.
+- Preserve docs/design/innovation-roadmap-mockup.png.
+- Preserve the unrelated modified promt-notes.txt file.
+- Do not install new packages.
+
+After verification:
+- Run the relevant automated tests.
+- Run the frontend production build.
+- Run Laravel Pint on changed PHP files.
+- Report passed checks, failures, and remaining limitations.
+- Update docs/progress.md only after verification is complete.
+
+Do not proceed to Stage 7.7 or Stage 8.
+
+-----------
+
+
+We are proceeding with Stage 7.7 — Controlled Development Test Data.
+
+Project:
+C:\Users\Admin\Desktop\Projects\Laravel\innovation-roadmap
+
+Read AGENTS.md and the relevant documentation in docs/ before starting.
+
+OBJECTIVE:
+Create realistic development-only data so we can test the database-connected Overview and Roadmap pages with actual innovation records.
+
+CURRENT DATABASE:
+- Six teams already exist.
+- One user currently exists.
+- Zero team memberships.
+- Zero team manager assignments.
+- Zero innovations.
+- Zero innovation activities.
+
+TASKS:
+
+1. Inspect the existing:
+   - TeamSeeder
+   - DatabaseSeeder
+   - UserFactory
+   - TeamFactory
+   - InnovationFactory
+   - InnovationActivityFactory
+   - Models and relationships
+   - Existing database constraints
+
+2. Create a dedicated DevelopmentDataSeeder.
+
+3. The seeder should create realistic sample data:
+   - Approximately 15–20 innovations.
+   - Distribute innovations across all six existing teams.
+   - Include Planned, In Progress, On Hold, and Completed statuses.
+   - Include all supported innovation types.
+   - Include Low, Medium, and High priorities where applicable.
+   - Include innovations with start and anticipated release dates.
+   - Include innovations with no release date.
+   - Include some innovations with start dates only.
+   - Include different calendar quarters and years.
+   - Include responsible people who are valid members of their owning teams.
+   - Include realistic activity history for created innovations.
+
+4. Create only the minimum additional development users and memberships needed to satisfy the database constraints.
+
+5. Do not create manager assignments or grant admin privileges. Role setup belongs to Stage 8.
+
+6. Make the seeder safe to rerun:
+   - Avoid duplicate sample records.
+   - Do not delete existing records.
+   - Do not truncate tables.
+   - Do not modify existing real users or their permissions.
+   - Use deterministic sample identifiers or another safe idempotent approach.
+
+7. Keep this seeder separate from DatabaseSeeder.
+   Do not automatically run development data in production.
+
+8. Document the command to run the development seeder and how to verify its results.
+
+SAFETY:
+- Do not modify migrations or database schema.
+- Do not run migrate:fresh, migrate:refresh, db:wipe, or destructive commands.
+- Do not change login, registration, or authentication behavior.
+- Do not grant admin privileges.
+- Do not create team manager assignments.
+- Do not change the Overview or Roadmap design.
+- Do not introduce frontend dummy data.
+- Preserve docs/design/innovation-roadmap-mockup.png.
+- Preserve the unrelated modified promt-notes.txt file.
+- Do not install new packages.
+
+TESTING:
+- Add tests for the development seeder.
+- Verify it creates the expected records.
+- Verify rerunning it does not create duplicates.
+- Verify all responsible users belong to their owning teams.
+- Verify activity records reference valid innovations and actors.
+- Run the relevant Pest tests and Laravel Pint.
+
+Update docs/progress.md only after successful completion.
+
+IMPORTANT:
+Before executing any database write command, confirm the configured environment is local development. Do not run this seeder against production.
+
+Do not proceed to Stage 8.

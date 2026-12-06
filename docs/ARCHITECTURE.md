@@ -14,15 +14,15 @@ The inspected stack is Laravel 12.75.0, PHP 8.2+, Inertia Laravel 2.0.28, React 
 4. `resources/js/app.tsx` resolves the page name to a component under `resources/js/pages` and renders it with React.
 5. React components use the provided props to show the page. Inertia handles navigation and form requests between the React UI and Laravel.
 
-The route set contains the public welcome page, authenticated `/roadmap`, `/overview`, and `/dashboard` pages, authentication flows, and authenticated profile/password/appearance settings. `/roadmap` and `/overview` render the Innovation Roadmap UI; `/dashboard` remains starter-kit content and retains its original layout.
+The route set contains the public welcome page, authenticated `/roadmap`, `/overview`, and `/dashboard` pages, authentication flows, and authenticated profile/password/appearance settings. The three pages share the authenticated app layout and sidebar portal.
 
 ## Current roadmap and overview pages
 
 - `/roadmap` and `/overview` are in the existing `auth` middleware group in `routes/web.php`. Their route closures render the `roadmap` and `overview` Inertia pages.
-- Both pages use `resources/js/layouts/innovation-roadmap-layout.tsx`, which provides the warm background, shared COO-inspired header, and Roadmap/Overview navigation with an active-page state. It does not include the Laravel starter-kit sidebar or branding.
+- `/roadmap` and `/overview` use `resources/js/layouts/innovation-roadmap-layout.tsx` to provide page breadcrumbs inside `resources/js/layouts/app-layout.tsx`. The shared sidebar exposes Dashboard, Roadmap, and Overview and remains present during Inertia navigation.
 - `/roadmap` uses reusable components under `resources/js/components/roadmap/` for timeline/list display, filters, innovation cards, and the selected-item details panel. `/overview` uses components under `resources/js/components/overview/` for KPI cards, status counts, upcoming releases, and the register.
 - Both pages currently use typed sample data. The routes do not yet pass database-backed innovations, aggregate counts, filters, or activity records as Inertia props. Live database reads and innovation controllers are pending.
-- `/dashboard` continues to use `resources/js/pages/dashboard.tsx` and `resources/js/layouts/app-layout.tsx`, which use the original starter-kit sidebar layout. The custom Roadmap layout is intentionally separate.
+- `/dashboard` uses `resources/js/pages/dashboard.tsx` and the same app layout and sidebar portal as Roadmap and Overview.
 
 The Overview sample UI supports title search, team/status/type filters, title/team/status/release sorting, and client-side pagination. The Roadmap sample UI supports timeline/list selection, team/status filters, and quarter swimlanes. These are frontend behaviors over dummy data; they do not imply backend querying or authorization implementation.
 

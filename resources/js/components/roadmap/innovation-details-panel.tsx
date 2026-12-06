@@ -42,7 +42,7 @@ export function InnovationDetailsPanel({ innovation }: InnovationDetailsPanelPro
                 <MetadataRow label="Last updated" value={formatReleaseDate(innovation.lastUpdated)} />
             </dl>
 
-            <div className="mt-5 border-t border-[#ece5da] pt-4 dark:border-slate-800">
+            <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
                 <h3 className="text-[10px] font-semibold tracking-[0.12em] text-[#252c63] uppercase dark:text-indigo-200">Change history</h3>
                 {innovation.history.length > 0 ? (
                     <ol className="mt-3 space-y-3">

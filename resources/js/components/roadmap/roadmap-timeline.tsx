@@ -46,8 +46,8 @@ export function RoadmapTimeline({
                     </div>
 
                     {visibleTeams.map((team) => (
-                        <div key={team} className="grid border-t border-[#ece5da] dark:border-slate-800" style={gridStyle}>
-                            <div className="bg-[#fbf8f3] px-3 py-4 text-[11px] font-semibold text-[#20275c] dark:bg-slate-900 dark:text-indigo-100">
+                        <div key={team} className="grid border-t border-slate-200 dark:border-slate-800" style={gridStyle}>
+                            <div className="bg-slate-50 px-3 py-4 text-[11px] font-semibold text-slate-800 dark:bg-slate-900 dark:text-indigo-100">
                                 {team}
                             </div>
                             {quarters.map((quarter) => {
@@ -58,7 +58,7 @@ export function RoadmapTimeline({
                                 return (
                                     <div
                                         key={`${team}-${quarter.key}`}
-                                        className="min-h-32 space-y-2 border-l border-[#ece5da] p-2 dark:border-slate-800"
+                                        className="min-h-32 space-y-2 border-l border-slate-200 p-2 dark:border-slate-800"
                                     >
                                         {quarterInnovations.map((innovation) => (
                                             <InnovationCard

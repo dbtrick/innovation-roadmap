@@ -6,6 +6,8 @@ use App\Models\Innovation;
 use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\TeamSeeder;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('overview returns empty database-backed values when no innovations exist', function () {
@@ -101,15 +103,41 @@ test('overview upcoming releases include only the nearest active dates from toda
         'start_date' => null,
         'anticipated_release_date' => null,
     ]);
+    Innovation::factory()->for($team, 'owningTeam')->for($creator, 'creator')->create([
+        'title' => 'March release',
+        'start_date' => null,
+        'anticipated_release_date' => '2027-03-01',
+    ]);
+    Innovation::factory()->for($team, 'owningTeam')->for($creator, 'creator')->create([
+        'title' => 'April release',
+        'start_date' => null,
+        'anticipated_release_date' => '2027-04-01',
+    ]);
+    Innovation::factory()->for($team, 'owningTeam')->for($creator, 'creator')->create([
+        'title' => 'May release',
+        'start_date' => null,
+        'anticipated_release_date' => '2027-05-01',
+    ]);
+    Innovation::factory()->for($team, 'owningTeam')->for($creator, 'creator')->create([
+        'title' => 'June release',
+        'start_date' => null,
+        'anticipated_release_date' => '2027-06-01',
+    ]);
 
     $this->get('/overview')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('upcomingReleases.0.title', 'Release today')
+            ->where('upcomingReleases', fn ($releases): bool => $releases->pluck('title')->all() === [
+                'Release today',
+                'Future release',
+                'March release',
+                'April release',
+                'May release',
+            ])
             ->where('upcomingReleases.0.team', 'DATA')
             ->where('upcomingReleases.0.status', 'In Progress')
             ->where('upcomingReleases.0.releaseDate', '2027-01-10')
-            ->where('upcomingReleases.1.title', 'Future release')
+            ->has('upcomingReleases', 5)
             ->where('unscheduledCount', 1));
 });
 
@@ -178,19 +206,19 @@ test('overview sorts by team and anticipated release with unscheduled records la
     $this->actingAs($creator);
 
     Innovation::factory()->for($ita, 'owningTeam')->for($creator, 'creator')->create([
-        'title' => 'Zeta',
+        'title' => 'Aardvark',
         'status' => InnovationStatus::OnHold->value,
         'start_date' => null,
         'anticipated_release_date' => '2027-03-01',
     ]);
     Innovation::factory()->for($data, 'owningTeam')->for($creator, 'creator')->create([
-        'title' => 'Beta',
+        'title' => 'Zebra',
         'status' => InnovationStatus::Completed->value,
         'start_date' => null,
         'anticipated_release_date' => null,
     ]);
     Innovation::factory()->for($data, 'owningTeam')->for($creator, 'creator')->create([
-        'title' => 'Alpha',
+        'title' => 'Mango',
         'status' => InnovationStatus::Planned->value,
         'start_date' => null,
         'anticipated_release_date' => '2027-02-01',
@@ -199,30 +227,63 @@ test('overview sorts by team and anticipated release with unscheduled records la
     $this->get('/overview')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('innovations.data.0.title', 'Alpha')
-            ->where('innovations.data.1.title', 'Beta')
-            ->where('innovations.data.2.title', 'Zeta'));
+            ->where('innovations.data.0.title', 'Aardvark')
+            ->where('innovations.data.1.title', 'Mango')
+            ->where('innovations.data.2.title', 'Zebra'));
 
     $this->get('/overview?sort=team')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('innovations.data.0.title', 'Alpha')
-            ->where('innovations.data.1.title', 'Beta')
-            ->where('innovations.data.2.title', 'Zeta'));
+            ->where('innovations.data.0.title', 'Mango')
+            ->where('innovations.data.1.title', 'Zebra')
+            ->where('innovations.data.2.title', 'Aardvark'));
 
     $this->get('/overview?sort=release')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('innovations.data.0.title', 'Alpha')
-            ->where('innovations.data.1.title', 'Zeta')
-            ->where('innovations.data.2.title', 'Beta'));
+            ->where('innovations.data.0.title', 'Mango')
+            ->where('innovations.data.1.title', 'Aardvark')
+            ->where('innovations.data.2.title', 'Zebra'));
 
     $this->get('/overview?sort=status')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('innovations.data.0.title', 'Beta')
-            ->where('innovations.data.1.title', 'Zeta')
-            ->where('innovations.data.2.title', 'Alpha'));
+            ->where('innovations.data.0.title', 'Zebra')
+            ->where('innovations.data.1.title', 'Aardvark')
+            ->where('innovations.data.2.title', 'Mango'));
+});
+
+test('overview eager-loads register relationships without query growth per innovation', function () {
+    $team = Team::factory()->create(['name' => 'ITA']);
+    $creator = User::factory()->create();
+    $responsiblePerson = User::factory()->create(['name' => 'Responsible Person']);
+    $responsiblePerson->teams()->attach($team);
+    $this->actingAs($creator);
+
+    foreach (['One', 'Two', 'Three', 'Four'] as $number) {
+        Innovation::factory()->for($team, 'owningTeam')->for($creator, 'creator')->create([
+            'title' => "Innovation {$number}",
+            'responsible_user_id' => $responsiblePerson->id,
+            'start_date' => null,
+            'anticipated_release_date' => '2027-02-01',
+        ]);
+    }
+
+    $selectQueryCount = 0;
+    DB::listen(function (QueryExecuted $query) use (&$selectQueryCount): void {
+        if (str_starts_with(strtolower(ltrim($query->sql)), 'select')) {
+            $selectQueryCount++;
+        }
+    });
+
+    $this->get('/overview?search=Innovation%20One')->assertOk();
+    $oneInnovationQueryCount = $selectQueryCount;
+
+    $selectQueryCount = 0;
+    $this->get('/overview?search=Innovation')->assertOk();
+    $multipleInnovationsQueryCount = $selectQueryCount;
+
+    expect($multipleInnovationsQueryCount)->toBe($oneInnovationQueryCount);
 });
 
 test('overview paginates on the server and preserves valid query parameters', function () {

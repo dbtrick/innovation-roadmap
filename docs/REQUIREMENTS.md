@@ -96,7 +96,7 @@ Use foreign keys for relationships. Never trust frontend-supplied owning team or
 
 ## Current UI implementation status
 
-- `/roadmap` and `/overview` are authenticated Inertia pages that use the shared COO-inspired Innovation Roadmap layout. `/dashboard` remains the original Laravel starter-kit page and layout.
+- `/roadmap`, `/overview`, and `/dashboard` are authenticated Inertia pages that share the app layout and persistent sidebar navigation. Roadmap and Overview use the shared app shell with page-specific breadcrumbs.
 - Both pages currently render typed dummy data; they are not connected to database records. The Overview's KPIs, status bars, upcoming release list, and register interactions operate on sample data in the browser.
 - The current Overview register uses five rows per page. Release sorting is earliest first, with missing dates last. The upcoming release panel shows up to five nearest releases and reports how many innovations have no anticipated release date.
 - The current Roadmap preview displays Q4 2026 through Q4 2027. Its sample placement handles overlapping calendar quarters and an Unscheduled section. This preview window is not a fiscal-calendar rule or live-data coverage guarantee.

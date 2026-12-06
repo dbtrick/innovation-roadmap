@@ -7,6 +7,8 @@ use App\Models\InnovationActivity;
 use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\TeamSeeder;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('roadmap returns an empty active dataset with calendar teams and quarters', function () {
@@ -238,5 +240,44 @@ test('roadmap renders recorded activity types timestamps actors and safe status 
             ->where('innovations.0.history.1.summary', '1 Feb 2028 → 1 Mar 2028')
             ->where('innovations.0.history.2.eventType', 'description_updated')
             ->where('innovations.0.history.2.summary', null)
-            ->where('innovations.0.history.2.actor', 'Change Actor'));
+            ->where('innovations.0.history.2.actor', 'Change Actor')
+            ->missing('innovations.0.history.2.details'));
+});
+
+test('roadmap eager-loads innovation relationships and activity history without query growth per innovation', function () {
+    $team = Team::factory()->create(['name' => 'Corporate']);
+    $creator = User::factory()->create();
+    $actor = User::factory()->create();
+    $this->actingAs($creator);
+
+    foreach (['One', 'Two', 'Three', 'Four'] as $number) {
+        $innovation = Innovation::factory()->for($team, 'owningTeam')->for($creator, 'creator')->create([
+            'title' => "Innovation {$number}",
+            'responsible_user_id' => null,
+            'status' => $number === 'One' ? InnovationStatus::InProgress->value : InnovationStatus::Planned->value,
+            'start_date' => null,
+            'anticipated_release_date' => null,
+        ]);
+
+        InnovationActivity::factory()->for($innovation, 'innovation')->for($actor, 'actor')->create([
+            'event_type' => 'description_updated',
+            'details' => null,
+        ]);
+    }
+
+    $selectQueryCount = 0;
+    DB::listen(function (QueryExecuted $query) use (&$selectQueryCount): void {
+        if (str_starts_with(strtolower(ltrim($query->sql)), 'select')) {
+            $selectQueryCount++;
+        }
+    });
+
+    $this->get('/roadmap?statuses%5B%5D=In%20Progress')->assertOk();
+    $oneInnovationQueryCount = $selectQueryCount;
+
+    $selectQueryCount = 0;
+    $this->get('/roadmap')->assertOk();
+    $multipleInnovationsQueryCount = $selectQueryCount;
+
+    expect($multipleInnovationsQueryCount)->toBe($oneInnovationQueryCount);
 });

@@ -60,7 +60,7 @@ export function RoadmapControls({
     return (
         <section
             aria-label="Roadmap filters"
-            className="rounded-xl border border-[#e6ded2] bg-white/75 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/70"
+            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/70"
         >
             <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                 <div className="flex flex-col gap-4">

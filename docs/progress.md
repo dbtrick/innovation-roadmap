@@ -47,6 +47,41 @@ The Innovation Roadmap Platform is an internal application for tracking innovati
 - **Stage 7.3 complete:** ran only `php artisan db:seed --class="Database\Seeders\TeamSeeder"` against the configured MySQL connection. Read-only verification confirmed the six approved teams (ITA, DATA, ITS, Corporate, Research, Other), one existing user, and zero team memberships or manager assignments. No users or assignments were created.
 - **Stage 7.4 complete:** replaced Overview sample records with explicit, database-backed Inertia props. KPIs and status counts use all active innovations; upcoming releases show the nearest five active release dates from today; the register supports validated title search, team/status/type filters, allowlisted sorting, and server-side five-row pagination with valid query parameters preserved. Archived innovations are excluded, and team/responsible-person names are loaded through their relationships. Focused Overview and navigation tests passed (16 tests, 259 assertions); the full Pest suite passed (61 tests, 441 assertions), Pint and changed-file Prettier checks passed, and the production build succeeded. TypeScript still reports four errors in untouched starter auth/welcome files; no errors point to Overview files.
 - **Stage 7.5 complete:** replaced Roadmap sample records with explicit, database-backed Inertia props from the authenticated route. Active innovations are eager-loaded with team, responsible person, creator, activities, and actors; team/status filters are validated and applied server-side. Activity history shows persisted event types, UTC timestamps, actors, and old/new status or release-date details without description snapshots. Calendar quarter columns are generated across the filtered records' full date span, including multiple years; start-date-only items appear in their start quarter and undated items appear under Unscheduled. Focused Roadmap tests passed (10 tests, 155 assertions), existing guest/auth and Overview tests passed (16 tests, 259 assertions), Pint and changed-file Prettier checks passed, and the production build succeeded. TypeScript still reports four errors in untouched starter auth/welcome files; none point to Roadmap files. No MySQL writes, schema changes, or permission changes were made.
+- **Stage 7.6 complete:** verified that Overview and Roadmap render controller-generated Inertia props from Eloquent queries, with no frontend sample-record data. Confirmed Overview KPIs/status totals, the nearest five upcoming releases, search and filters, all allowlisted sorts, and five-row pagination; confirmed Roadmap team/status filters, multi-year calendar-quarter placement, date-only/unscheduled placement, both views' shared data source, details, and persisted activity summaries. Both controllers use the `active` scope, and their eager-loaded relationships keep query counts constant as matching records grow. Archived records are covered as excluded, and empty-result payloads are covered for both pages. Guest redirects are covered. Added focused SQLite in-memory assertions for the five-release cap, discriminating team sort order, query-count stability, and omission of raw activity details. Read-only inspection of the configured database found zero innovation and activity records, so current live pages correctly return empty innovation data until records exist. Full Pest suite passed (73 tests, 603 assertions), Laravel Pint passed, and `npm run build` passed. No schema/migration changes, MySQL writes, real records, CRUD, or permission work occurred. Browser-level interaction tests are not installed; Timeline/List controls and empty-state branches were source-reviewed and included in the successful production build.
+- **Stage 7.7 complete:** added the separate `DevelopmentDataSeeder`, guarded to `local` and `testing` environments and not called by `DatabaseSeeder`. It creates 18 deterministic sample innovations (three per team), three development-only non-admin users, six team memberships, and 54 activities. It uses no manager assignments, does not alter the existing user, and aborts on reserved user/title collisions; repeated local runs created no duplicates. The configured local MySQL database was confirmed as `127.0.0.1` / `innovation_roadmap` before running the seeder twice. Read-only verification after both runs found 18 distinct sample titles, all six teams, all approved statuses/types/priorities, 12 innovations with both dates, three start-only, one release-only, two unscheduled, zero responsible-person membership violations, and zero manager assignments. Seeder-focused Pest tests passed (4 tests, 165 assertions); combined with existing factory/seeder coverage, 9 tests and 194 assertions passed. Pint passed. No schema/migration changes, login changes, admin grants, manager assignments, or changes to `DatabaseSeeder` were made.
+
+  Run the development data seeder only after confirming `php artisan env` reports `local` and the database host/name point to the development database:
+
+  ```shell
+  php artisan db:seed --class="Database\Seeders\DevelopmentDataSeeder" --no-interaction
+  ```
+
+  Verify the sample count and team spread with read-only queries:
+
+  ```sql
+  SELECT COUNT(*) AS samples, COUNT(DISTINCT title) AS distinct_titles
+  FROM innovations
+  WHERE title LIKE 'DEV SAMPLE - %';
+
+  SELECT teams.name, COUNT(innovations.id) AS samples
+  FROM teams
+  LEFT JOIN innovations
+    ON innovations.owning_team_id = teams.id
+   AND innovations.title LIKE 'DEV SAMPLE - %'
+  GROUP BY teams.name
+  ORDER BY teams.name;
+
+  SELECT COUNT(*) AS invalid_responsible_memberships
+  FROM innovations
+  LEFT JOIN team_memberships
+    ON team_memberships.user_id = innovations.responsible_user_id
+   AND team_memberships.team_id = innovations.owning_team_id
+  WHERE innovations.title LIKE 'DEV SAMPLE - %'
+    AND innovations.responsible_user_id IS NOT NULL
+    AND team_memberships.user_id IS NULL;
+  ```
+
+  The expected results are 18 distinct sample titles, three samples per team, and zero invalid responsible memberships. Review activity history by joining `innovation_activities` to sample innovations and grouping by `event_type`.
 
 ## Approved MVP decisions
 
@@ -78,8 +113,8 @@ The Innovation Roadmap Platform is an internal application for tracking innovati
 
 ## Current development phase
 
-Product and schema decisions are approved. Stages 1–7.5 are complete. The database contains the six approved teams, one user, and no memberships, manager assignments, innovations, or innovation activities. Overview and Roadmap now read live database records. CRUD workflows, backend record-level authorization, write validation, and activity creation remain future work.
+Product and schema decisions are approved. Stages 1–7.7 are complete. The configured local development database contains six teams, the original user, three development users, six memberships, 18 sample innovations, and 54 sample activities; it has no manager assignments. Overview and Roadmap read live database records. CRUD workflows, backend record-level authorization, write validation, and production activity creation remain future work.
 
 ## Next milestone
 
-Proceed to the remaining Stage 7 work by finalizing the integration review and defining the next separately approved milestone. Backend record-level authorization, write validation, CRUD workflows, and activity creation remain out of scope for the read-only Overview and Roadmap integrations. The existing TypeScript errors in starter pages remain outside these integration stages.
+Stage 7.7 controlled development data is complete. Stage 8 was not started. Backend record-level authorization, write validation, CRUD workflows, and production activity creation remain out of scope. The existing TypeScript errors in starter pages remain outside these stages.
